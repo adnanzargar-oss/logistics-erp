@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { api } from '../api';
 import { Invoice, Customer } from '../types';
-import { Plus, Trash2, FileText, Eye, Printer } from 'lucide-react';
+import { Plus, Trash2, FileText, Eye, Printer, Send, Phone } from 'lucide-react';
 import Modal from './Modal';
 import { printCustomerInvoice } from './PrintCustomerInvoice';
 
@@ -158,6 +158,14 @@ export default function Invoices() {
  </button>
  <button onClick={() => printCustomerInvoice(detail)} className="flex items-center gap-1.5 bg-green-600 text-white px-3 py-1.5 rounded-lg hover:bg-green-700 text-xs">
  <Printer size={14} /> Print
+ </button>
+ <button onClick={async () => {
+ try {
+ await api.whatsapp.sendInvoice(detail.id!);
+ alert('Invoice sent via WhatsApp');
+ } catch (err: any) { alert(err.message || 'Failed to send invoice'); }
+ }} className="flex items-center gap-1.5 bg-indigo-600 text-white px-3 py-1.5 rounded-lg hover:bg-indigo-700 text-xs">
+ <Send size={14} /> WhatsApp
  </button>
  </div>
  </div>

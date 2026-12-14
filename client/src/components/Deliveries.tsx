@@ -1,33 +1,52 @@
 import { useEffect, useState, useCallback } from 'react';
 import { api, getHeaders } from '../api';
 import { Booking, DeliveryPerson } from '../types';
-import { Package, Trash2, Printer, Eye, Plus, Edit2, X, Camera } from 'lucide-react';
+import { Package, Trash2, Printer, Eye, Plus, Edit2, X, Camera, Truck, CheckCircle2, Users, Send } from 'lucide-react';
 import Modal from './Modal';
 import { consumeDetailId } from '../hooks/useNavigate';
 import { invoiceHTML } from './PrintInvoice';
+import {
+  PageHeader,
+  StatTile,
+  StatusBadge,
+  FilterTabs,
+  SearchInput,
+  btnPrimaryCls,
+  btnSecondaryCls,
+  cardCls,
+  inputCls,
+  selectCls,
+  labelCls,
+  tableHeadRowCls,
+  tableBodyCls,
+  tableRowCls,
+} from './ui';
 
 const COMPANY = {
- name: 'Planet Transport Pvt Ltd.',
- regdOffice: 'Tengpora, Byepass Srinagar-190010',
- phone: '9419428505, 9906661400',
+  name: 'Planet Transport Pvt Ltd.',
+  regdOffice: 'Tengpora, Byepass Srinagar-190010',
+  phone: '9419428505, 9906661400',
 };
 
 function toTitleCase(s: string): string {
- if (!s) return '-';
- return s.replace(/\w\S*/g, (w) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase());
+  if (!s) return '-';
+  return s.replace(/\w\S*/g, (w) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase());
 }
 
 function printDeliverySheet(delivery: any) {
- const bookings = delivery.bookings || [];
- const totalBags = bookings.reduce((s: number, b: any) => s + (b.num_bags ?? 0), 0);
+  const bookings = delivery.bookings || [];
+  const totalBags = bookings.reduce((s: number, b: any) => s + (b.num_bags ?? 0), 0);
 
- const dp = delivery.delivery_person_name
- ? `<span class="label">Delivery Person:</span> <span class="val">${delivery.delivery_person_name}${delivery.delivery_person_phone ? ` | ${delivery.delivery_person_phone}` : ''}${delivery.delivery_person_vehicle ? ` | ${delivery.delivery_person_vehicle}` : ''}</span>`
- : '';
+  const dp = delivery.delivery_person_name
+    ? `<span class="label">Delivery Person:</span> <span class="val">${delivery.delivery_person_name}${
+        delivery.delivery_person_phone ? ` | ${delivery.delivery_person_phone}` : ''
+      }${delivery.delivery_person_vehicle ? ` | ${delivery.delivery_person_vehicle}` : ''}</span>`
+    : '';
 
- const rows = bookings.map((b: any) => {
- const address = b.consignee_delivery_address || b.consignee_address || '-';
- return ` <tr>
+  const rows = bookings
+    .map((b: any) => {
+      const address = b.consignee_delivery_address || b.consignee_address || '-';
+      return ` <tr>
  <td>${b.booking_no || '-'}</td>
  <td>${toTitleCase(b.consignee_name || '')}</td>
  <td style="max-width:160px;word-wrap:break-word;">${address}</td>
@@ -35,9 +54,10 @@ function printDeliverySheet(delivery: any) {
  <td class="r">${b.num_bags ?? '-'}</td>
  <td class="sig"></td>
  </tr>`;
- }).join('');
+    })
+    .join('');
 
- const html = `<!DOCTYPE html>
+  const html = `<!DOCTYPE html>
 <html>
 <head><meta charset="utf-8"><title>Delivery Sheet - ${delivery.delivery_no}</title>
 <style>
@@ -136,12 +156,15 @@ function printDeliverySheet(delivery: any) {
 
 </body></html>`;
 
- const win = window.open('', '_blank');
- if (!win) { alert('Please allow popups for printing.'); return; }
- win.document.write(html);
- win.document.close();
- win.focus();
- setTimeout(() => win.print(), 500);
+  const win = window.open('', '_blank');
+  if (!win) {
+    alert('Please allow popups for printing.');
+    return;
+  }
+  win.document.write(html);
+  win.document.close();
+  win.focus();
+  setTimeout(() => win.print(), 500);
 }
 
 const DELIVERY_TABS = ['send', 'delivered', 'dlrs'] as const;
@@ -155,8 +178,8 @@ export default function Deliveries({ tabs, actions }: { tabs?: string[] | null; 
   const defaultTab = allowedTabs[0] || 'send';
   const [deliveries, setDeliveries] = useState<any[]>([]);
   const [availableLRs, setAvailableLRs] = useState<Booking[]>([]);
-   const [selectedLRs, setSelectedLRs] = useState<number[]>([]);
-   const [lrSearch, setLrSearch] = useState('');
+  const [selectedLRs, setSelectedLRs] = useState<number[]>([]);
+  const [lrSearch, setLrSearch] = useState('');
   const [deliveryDate, setDeliveryDate] = useState(new Date().toISOString().slice(0, 10));
   const [deliveryPersons, setDeliveryPersons] = useState<DeliveryPerson[]>([]);
   const [selectedDP, setSelectedDP] = useState<number | ''>('');
@@ -173,472 +196,735 @@ export default function Deliveries({ tabs, actions }: { tabs?: string[] | null; 
   const [loadingDelivered, setLoadingDelivered] = useState(false);
   const [dlrsSearch, setDlrsSearch] = useState('');
 
- const loadDP = useCallback(() => {
- api.deliveryPersons.list().then(setDeliveryPersons);
- }, []);
+  const loadDP = useCallback(() => {
+    api.deliveryPersons.list().then(setDeliveryPersons);
+  }, []);
 
   const load = useCallback(() => {
-  Promise.all([
-  fetch('/api/deliveries', { headers: getHeaders() }).then((r) => r.json()).then(setDeliveries),
- api.bookings.list().then((all) => {
- const loaded = all.filter((b: Booking) => b.loaded === 1 && !b.out_for_delivery && b.delivered !== 1);
- setAvailableLRs(loaded);
- }),
- ]);
- loadDP();
- }, [loadDP]);
+    Promise.all([
+      fetch('/api/deliveries', { headers: getHeaders() })
+        .then((r) => r.json())
+        .then(setDeliveries),
+      api.bookings.list().then((all) => {
+        const loaded = all.filter((b: Booking) => b.loaded === 1 && !b.out_for_delivery && b.delivered !== 1);
+        setAvailableLRs(loaded);
+      }),
+    ]);
+    loadDP();
+  }, [loadDP]);
 
- useEffect(() => { load(); }, [load]);
+  useEffect(() => {
+    load();
+  }, [load]);
 
- useEffect(() => {
- const id = consumeDetailId();
-  if (id) fetch(`/api/deliveries/${id}`, { headers: getHeaders() }).then(r => r.json()).then(setDetail);
- }, []);
+  useEffect(() => {
+    const id = consumeDetailId();
+    if (id)
+      fetch(`/api/deliveries/${id}`, { headers: getHeaders() })
+        .then((r) => r.json())
+        .then(setDetail);
+  }, []);
 
- const toggleLR = (id: number) => {
- setSelectedLRs((prev) => prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]);
- };
+  const toggleLR = (id: number) => {
+    setSelectedLRs((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
+  };
 
- const saveDelivery = async () => {
- if (selectedLRs.length === 0) { alert('Please select at least one LR'); return; }
- const unpaid = availableLRs.filter((b) => selectedLRs.includes(b.id!) && !b.paid);
- if (unpaid.length > 0) {
- if (!confirm(`${unpaid.length} unpaid LR(s) selected. Invoice(s) will be printed. Continue?`)) return;
- }
-  await fetch('/api/deliveries', {
-  method: 'POST',
-  headers: getHeaders(),
-  body: JSON.stringify({ delivery_date: deliveryDate, delivery_person_id: selectedDP || undefined, booking_ids: selectedLRs }),
-  });
- if (unpaid.length > 0) {
- const combined = unpaid.map((b) => invoiceHTML(b)).join('<div style="page-break-after:always"></div>');
- const win = window.open('', '_blank');
- if (win) {
- win.document.write(combined);
- win.document.close();
- win.focus();
- setTimeout(() => win.print(), 500);
- }
- }
- setSelectedLRs([]);
- setSelectedDP('');
- load();
- };
+  const saveDelivery = async () => {
+    if (selectedLRs.length === 0) {
+      alert('Please select at least one LR');
+      return;
+    }
+    const unpaid = availableLRs.filter((b) => selectedLRs.includes(b.id!) && !b.paid);
+    if (unpaid.length > 0) {
+      if (!confirm(`${unpaid.length} unpaid LR(s) selected. Invoice(s) will be printed. Continue?`)) return;
+    }
+    await fetch('/api/deliveries', {
+      method: 'POST',
+      headers: getHeaders(),
+      body: JSON.stringify({ delivery_date: deliveryDate, delivery_person_id: selectedDP || undefined, booking_ids: selectedLRs }),
+    });
+    if (unpaid.length > 0) {
+      const combined = unpaid.map((b) => invoiceHTML(b)).join('<div style="page-break-after:always"></div>');
+      const win = window.open('', '_blank');
+      if (win) {
+        win.document.write(combined);
+        win.document.close();
+        win.focus();
+        setTimeout(() => win.print(), 500);
+      }
+    }
+    setSelectedLRs([]);
+    setSelectedDP('');
+    load();
+  };
 
- const remove = async (id: number) => {
- if (confirm('Remove this delivery?')) {
-  await fetch(`/api/deliveries/${id}`, { method: 'DELETE', headers: getHeaders() });
- load();
- }
- };
+  const remove = async (id: number) => {
+    if (confirm('Remove this delivery?')) {
+      await fetch(`/api/deliveries/${id}`, { method: 'DELETE', headers: getHeaders() });
+      load();
+    }
+  };
 
- const searchDelivery = async () => {
- if (!confirmDeliveryNo.trim()) return;
-  const res = await fetch(`/api/deliveries`, { headers: getHeaders() }).then(r => r.json());
-  const found = res.find((d: any) => d.delivery_no === confirmDeliveryNo.trim() && d.status === 'Out for Delivery');
-  if (!found) { alert('Delivery not found or already delivered'); return; }
-  const full = await fetch(`/api/deliveries/${found.id}`, { headers: getHeaders() }).then(r => r.json());
- setConfirmDelivery(full);
- setConfirmSelected(new Set(full.bookings.map((b: any) => b.id)));
- };
+  const searchDelivery = async () => {
+    if (!confirmDeliveryNo.trim()) return;
+    const res = await fetch(`/api/deliveries`, { headers: getHeaders() }).then((r) => r.json());
+    const found = res.find((d: any) => d.delivery_no === confirmDeliveryNo.trim() && d.status === 'Out for Delivery');
+    if (!found) {
+      alert('Delivery not found or already delivered');
+      return;
+    }
+    const full = await fetch(`/api/deliveries/${found.id}`, { headers: getHeaders() }).then((r) => r.json());
+    setConfirmDelivery(full);
+    setConfirmSelected(new Set(full.bookings.map((b: any) => b.id)));
+  };
 
- const confirmDelivered = async () => {
- if (!confirmDelivery) return;
- const deliveredIds = confirmDelivery.bookings.filter((b: any) => confirmSelected.has(b.id)).map((b: any) => b.id);
-  await fetch(`/api/deliveries/${confirmDelivery.id}/confirm`, {
-  method: 'PUT',
-  headers: getHeaders(),
-  body: JSON.stringify({ delivered_ids: deliveredIds }),
-  });
- setConfirmDelivery(null);
- setConfirmDeliveryNo('');
- load();
- };
+  const confirmDelivered = async () => {
+    if (!confirmDelivery) return;
+    const deliveredIds = confirmDelivery.bookings.filter((b: any) => confirmSelected.has(b.id)).map((b: any) => b.id);
+    await fetch(`/api/deliveries/${confirmDelivery.id}/confirm`, {
+      method: 'PUT',
+      headers: getHeaders(),
+      body: JSON.stringify({ delivered_ids: deliveredIds }),
+    });
+    setConfirmDelivery(null);
+    setConfirmDeliveryNo('');
+    load();
+  };
 
- const toggleConfirmLR = (id: number) => {
- setConfirmSelected((prev) => {
- const next = new Set(prev);
- if (next.has(id)) next.delete(id); else next.add(id);
- return next;
- });
- };
+  const toggleConfirmLR = (id: number) => {
+    setConfirmSelected((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
 
- const saveDP = async () => {
- if (!dpForm.name.trim()) { alert('Name is required'); return; }
- if (dpEdit?.id) await api.deliveryPersons.update(dpEdit.id, dpForm);
- else await api.deliveryPersons.create(dpForm);
- setDpModal(false); loadDP();
- };
+  const saveDP = async () => {
+    if (!dpForm.name.trim()) {
+      alert('Name is required');
+      return;
+    }
+    if (dpEdit?.id) await api.deliveryPersons.update(dpEdit.id, dpForm);
+    else await api.deliveryPersons.create(dpForm);
+    setDpModal(false);
+    loadDP();
+  };
 
- const removeDP = async (id: number) => {
- if (confirm('Delete this delivery person?')) { await api.deliveryPersons.delete(id); loadDP(); }
- };
+  const removeDP = async (id: number) => {
+    if (confirm('Delete this delivery person?')) {
+      await api.deliveryPersons.delete(id);
+      loadDP();
+    }
+  };
 
- const totalBags = (detail?.bookings || []).reduce((s: number, b: any) => s + (b.num_bags ?? 0), 0);
- const totalWeight = (detail?.bookings || []).reduce((s: number, b: any) => s + (b.charged_weight ?? b.actual_weight ?? 0), 0);
+  const totalBags = (detail?.bookings || []).reduce((s: number, b: any) => s + (b.num_bags ?? 0), 0);
+  const totalWeight = (detail?.bookings || []).reduce((s: number, b: any) => s + (b.charged_weight ?? b.actual_weight ?? 0), 0);
 
- return (
- <div>
- <div className="flex items-center justify-between mb-6">
- <div className="flex items-center gap-2">
- <Package className="text-indigo-600" size={24} />
- <h1 className="text-2xl font-bold text-gray-800 ">Delivery</h1>
- </div>
-  {canCreate && (
-    <button onClick={() => { setDpEdit(null); setDpForm({ name: '', phone: '', vehicle_number: '' }); setDpModal(true); }} className="flex items-center gap-1.5 bg-white border border-gray-200 text-gray-600 px-4 py-2 rounded-lg hover:bg-gray-50 :bg-gray-800 text-sm font-medium">
-    <Plus size={16} /> Delivery Persons ({deliveryPersons.length})
-    </button>
-  )}
- </div>
+  const tabItems = [
+    ...(allowedTabs.includes('send') ? [{ id: 'send' as const, label: 'Send for Delivery', count: availableLRs.length }] : []),
+    ...(allowedTabs.includes('delivered') ? [{ id: 'delivered' as const, label: 'Confirm Delivered' }] : []),
+    ...(allowedTabs.includes('dlrs') ? [{ id: 'dlrs' as const, label: 'Delivered LRs' }] : []),
+  ];
 
-   {/* Tabs */}
-   <div className="flex gap-1 mb-6 bg-gray-100 rounded-lg p-1 w-fit">
-   {allowedTabs.includes('send') && (
-     <button onClick={() => setTab('send')} className={`px-4 py-1.5 text-sm font-medium rounded-md transition-colors ${tab === 'send' ? 'bg-white text-gray-800 shadow-sm' : 'text-gray-500 hover:text-gray-700'}`}>Send for Delivery</button>
-   )}
-   {allowedTabs.includes('delivered') && (
-     <button onClick={() => setTab('delivered')} className={`px-4 py-1.5 text-sm font-medium rounded-md transition-colors ${tab === 'delivered' ? 'bg-white text-gray-800 shadow-sm' : 'text-gray-500 hover:text-gray-700'}`}>Delivered</button>
-   )}
-   {allowedTabs.includes('dlrs') && (
-     <button onClick={() => { setTab('dlrs'); fetch('/api/deliveries/delivered/lrs', { headers: getHeaders() }).then(r => r.json()).then(setDeliveredLRs).then(() => setLoadingDelivered(false)); setLoadingDelivered(true); }} className={`px-4 py-1.5 text-sm font-medium rounded-md transition-colors ${tab === 'dlrs' ? 'bg-white text-gray-800 shadow-sm' : 'text-gray-500 hover:text-gray-700'}`}>Delivered LRs</button>
-   )}
-   </div>
+  const handleTabChange = (t: DeliveryTab) => {
+    setTab(t);
+    if (t === 'dlrs') {
+      setLoadingDelivered(true);
+      fetch('/api/deliveries/delivered/lrs', { headers: getHeaders() })
+        .then((r) => r.json())
+        .then(setDeliveredLRs)
+        .finally(() => setLoadingDelivered(false));
+    }
+  };
 
- {/* Send for Delivery */}
- {tab === 'send' && (
- <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-5 mb-6">
- <h2 className="font-semibold text-gray-700 mb-4">Send for Delivery</h2>
- <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-4">
- <div>
- <label className="block text-xs font-medium text-gray-500 mb-1">Delivery Person</label>
- <select value={selectedDP} onChange={(e) => setSelectedDP(Number(e.target.value) || '')} className="w-full border rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
- <option value="">Select delivery person</option>
- {deliveryPersons.filter((p) => p.status !== 'Inactive').map((dp) => <option key={dp.id} value={dp.id!}>{dp.name}{dp.vehicle_number ? ` (${dp.vehicle_number})` : ''}</option>)}
- </select>
- </div>
-  <div>
-  <label className="block text-xs font-medium text-gray-500 mb-1">Delivery Date</label>
-  <input type="date" value={deliveryDate} onChange={(e) => setDeliveryDate(e.target.value)} className="w-full border rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
-  </div>
-   <div className="flex items-end">
-  {canCreate && (
-    <button onClick={saveDelivery} className="w-full flex items-center justify-center gap-1.5 bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700 text-sm font-medium">
-    <Package size={16} /> Send for Delivery
-    </button>
-  )}
-  </div>
- </div>
+  return (
+    <div className="space-y-4 animate-fade-in">
+      <PageHeader
+        icon={Package}
+        title="Delivery"
+        subtitle="Dispatch last-mile deliveries, confirm PODs, and manage delivery personnel"
+        actions={
+          canCreate && (
+            <button
+              onClick={() => {
+                setDpEdit(null);
+                setDpForm({ name: '', phone: '', vehicle_number: '' });
+                setDpModal(true);
+              }}
+              className={btnSecondaryCls}
+            >
+              <Users size={15} /> Delivery Persons ({deliveryPersons.length})
+            </button>
+          )
+        }
+      />
 
-  <div>
-  <div className="flex items-center justify-between mb-2">
-  <label className="block text-xs font-medium text-gray-500 ">Select LR(s) for Delivery ({selectedLRs.length} selected)</label>
-  <input type="text" placeholder="Search LR number..." value={lrSearch} onChange={(e) => setLrSearch(e.target.value)} className="w-48 border rounded px-2 py-1 text-xs focus:ring-2 focus:ring-indigo-500 outline-none" />
-  </div>
-  {availableLRs.length === 0 ? (
-  <p className="text-sm text-gray-400 py-4 text-center border rounded-lg bg-gray-50 ">No loaded LRs available. Load a vehicle first.</p>
-  ) : (
-  <div className="border rounded-lg max-h-48 overflow-y-auto">
-  {availableLRs.filter((b) => !lrSearch || b.booking_no?.toLowerCase().includes(lrSearch.toLowerCase())).map((b) => {
- const selected = selectedLRs.includes(b.id!);
- return (
- <div key={b.id} onClick={() => toggleLR(b.id!)}
- className={`flex items-center gap-3 px-3 py-2 text-sm cursor-pointer border-b last:border-0 ${selected ? 'bg-indigo-50 border-indigo-200' : 'hover:bg-gray-50 :bg-gray-800 '}`}
- >
-  <input type="checkbox" checked={selected} readOnly className="rounded" />
-  <span className="font-mono text-xs font-medium w-28">{b.booking_no}</span>
-  <span className="text-xs text-gray-600 w-36 truncate">{b.consignor_name || '-'}</span>
-  <span className="text-xs text-gray-600 w-36 truncate">{b.consignee_name || '-'}</span>
-  <span className="text-xs text-gray-400 w-24">{b.from_location || '-'} → {b.to_location || '-'}</span>
-  <span className="text-xs text-gray-500 w-20">{b.actual_weight ? `${b.actual_weight} kg` : '-'}</span>
-  <span className="text-xs text-gray-400 w-28">{b.eway_bill_no || '-'}</span>
- </div>
- );
- })}
- </div>
- )}
- </div>
- </div>
- )}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+        <StatTile label="Ready for Dispatch" value={availableLRs.length} icon={Package} />
+        <StatTile
+          label="Active Dispatches"
+          value={deliveries.filter((d) => d.status === 'Out for Delivery').length}
+          icon={Truck}
+          iconBg="bg-amber-50 dark:bg-amber-950/70"
+          iconColor="text-amber-600 dark:text-amber-400"
+        />
+        <StatTile
+          label="Completed Deliveries"
+          value={deliveries.filter((d) => d.status === 'Delivered').length}
+          icon={CheckCircle2}
+          iconBg="bg-emerald-50 dark:bg-emerald-950/70"
+          iconColor="text-emerald-600 dark:text-emerald-400"
+        />
+      </div>
 
-   {/* Delivered - Confirm Delivery */}
-   {tab === 'delivered' && (
-   <div className="mb-6">
-   <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-5">
-   <h2 className="font-semibold text-gray-700 mb-4">Confirm Delivery</h2>
-   <div className="flex items-end gap-3 mb-4">
-   <div className="flex-1">
-   <label className="block text-xs font-medium text-gray-500 mb-1">Delivery Number</label>
-   <input type="text" placeholder="Type delivery number like DLV-..." value={confirmDeliveryNo} onChange={(e) => setConfirmDeliveryNo(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && searchDelivery()} className="w-full border rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
-   </div>
-   <button onClick={searchDelivery} className="px-4 py-2 text-sm bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 font-medium">Search</button>
-   </div>
+      <FilterTabs tabs={tabItems} active={tab} onChange={handleTabChange} />
 
-   {confirmDelivery && (
-   <div>
-   <div className="bg-gray-50 rounded-lg p-3 mb-3 text-xs text-gray-600 flex gap-4 flex-wrap">
-   <span><strong>Delivery:</strong> {confirmDelivery.delivery_no}</span>
-   <span><strong>Person:</strong> {confirmDelivery.delivery_person_name || '-'}</span>
-   <span><strong>Date:</strong> {confirmDelivery.delivery_date ? new Date(confirmDelivery.delivery_date).toLocaleDateString() : '-'}</span>
-   </div>
-   <label className="block text-xs font-medium text-gray-500 mb-2">Select LRs that were delivered (unchecked LRs will go back for re-delivery)</label>
-   <div className="border rounded-lg mb-3">
-   <div className="overflow-x-auto">
-   <table className="w-full text-sm">
-   <thead className="bg-gray-50 text-gray-500 text-xs uppercase">
-   <tr>
-   <th className="text-left py-2 px-3 w-8"></th>
-   <th className="text-left py-2 px-3">LR #</th>
-   <th className="text-left py-2 px-3">Consignee</th>
-   <th className="text-left py-2 px-3">Address</th>
-   <th className="text-left py-2 px-3">Contact</th>
-   <th className="text-left py-2 px-3">Nags</th>
-   </tr>
-   </thead>
-   <tbody className="divide-y">
-   {(confirmDelivery.bookings || []).map((b: any) => (
-   <tr key={b.id} onClick={() => toggleConfirmLR(b.id)} className={`cursor-pointer text-xs hover:bg-gray-50 :bg-gray-800 ${confirmSelected.has(b.id) ? 'bg-green-50 ' : 'bg-red-50/50 '}`}>
-   <td className="py-2 px-3"><input type="checkbox" checked={confirmSelected.has(b.id)} readOnly className="rounded" /></td>
-   <td className="py-2 px-3 font-mono font-medium">{b.booking_no}</td>
-   <td className="py-2 px-3">{b.consignee_name || '-'}</td>
-   <td className="py-2 px-3 max-w-[160px] truncate">{b.consignee_delivery_address || b.consignee_address || '-'}</td>
-   <td className="py-2 px-3">{b.consignee_contact || '-'}</td>
-   <td className="py-2 px-3">{b.num_bags ?? '-'}</td>
-   </tr>
-   ))}
-   </tbody>
-   </table>
-   </div>
-   </div>
-   <div className="flex justify-end gap-2">
-   <button onClick={() => { setConfirmDelivery(null); setConfirmDeliveryNo(''); }} className="px-4 py-2 text-sm text-gray-600 hover:bg-gray-50 :bg-gray-800 rounded-lg">Cancel</button>
-   <button onClick={confirmDelivered} className="flex items-center gap-1.5 bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 text-sm font-medium">
-   <Package size={16} /> Confirm Delivered ({confirmSelected.size} of {(confirmDelivery.bookings || []).length})
-   </button>
-   </div>
-   </div>
-   )}
-   </div>
-   </div>
-   )}
+      {/* Send for Delivery */}
+      {tab === 'send' && (
+        <div className={`${cardCls} p-5 space-y-4`}>
+          <h2 className="font-semibold text-gray-900 dark:text-slate-100 text-sm">Send for Delivery</h2>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+            <div>
+              <label className={labelCls}>Delivery Person</label>
+              <select
+                value={selectedDP}
+                onChange={(e) => setSelectedDP(Number(e.target.value) || '')}
+                className={selectCls}
+              >
+                <option value="">Select delivery person</option>
+                {deliveryPersons
+                  .filter((p) => p.status !== 'Inactive')
+                  .map((dp) => (
+                    <option key={dp.id} value={dp.id!}>
+                      {dp.name}
+                      {dp.vehicle_number ? ` (${dp.vehicle_number})` : ''}
+                    </option>
+                  ))}
+              </select>
+            </div>
+            <div>
+              <label className={labelCls}>Delivery Date</label>
+              <input
+                type="date"
+                value={deliveryDate}
+                onChange={(e) => setDeliveryDate(e.target.value)}
+                className={inputCls}
+              />
+            </div>
+            <div className="flex items-end">
+              {canCreate && (
+                <button onClick={saveDelivery} className={`${btnPrimaryCls} w-full py-2.5`}>
+                  <Package size={15} /> Send for Delivery
+                </button>
+              )}
+            </div>
+          </div>
 
-   {/* Delivered LRs */}
-   {tab === 'dlrs' && (
-   <div className="mb-6">
-   <div className="bg-white rounded-xl border border-gray-100 shadow-sm">
-   <div className="p-4 border-b border-gray-100">
-   <input type="text" placeholder="Search by LR number..." value={dlrsSearch} onChange={(e) => setDlrsSearch(e.target.value)} className="w-full max-w-xs border rounded-lg px-3 py-1.5 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
-   </div>
-   <div className="overflow-x-auto">
-   {loadingDelivered ? (
-   <div className="text-center py-10 text-gray-400 text-sm">Loading...</div>
-   ) : deliveredLRs.length === 0 ? (
-   <div className="text-center py-10 text-gray-400 text-sm">No delivered LRs yet</div>
-   ) : (
-   <table className="w-full text-sm">
-   <thead className="bg-gray-50 text-gray-500 text-xs uppercase">
-   <tr>
-   <th className="text-left py-3 px-4">LR #</th>
-   <th className="text-left py-3 px-4">Date</th>
-   <th className="text-left py-3 px-4">Consignor</th>
-   <th className="text-left py-3 px-4">Consignee</th>
-   <th className="text-left py-3 px-4">Route</th>
-   <th className="text-left py-3 px-4">Nags</th>
-   <th className="text-left py-3 px-4">Delivery #</th>
-   <th className="text-left py-3 px-4">Delivery Person</th>
-   <th className="text-left py-3 px-4">Delivered At</th>
-   <th className="text-left py-3 px-4">POD</th>
-   </tr>
-   </thead>
-   <tbody className="divide-y divide-gray-50">
-    {deliveredLRs.filter((lr) => !dlrsSearch || lr.booking_no?.toLowerCase().includes(dlrsSearch.toLowerCase())).map((lr) => (
-   <tr key={lr.id} className="hover:bg-gray-50 text-xs">
-   <td className="py-3 px-4 font-mono font-medium">{lr.booking_no}</td>
-   <td className="py-3 px-4">{lr.lr_date ? new Date(lr.lr_date).toLocaleDateString() : '-'}</td>
-   <td className="py-3 px-4 max-w-[120px] truncate" title={lr.consignor_name}>{lr.consignor_name || '-'}</td>
-   <td className="py-3 px-4 max-w-[120px] truncate" title={lr.consignee_name}>{lr.consignee_name || '-'}</td>
-   <td className="py-3 px-4">{lr.from_location || '-'} → {lr.to_location || '-'}</td>
-   <td className="py-3 px-4">{lr.num_bags ?? '-'}</td>
-   <td className="py-3 px-4 font-mono">{lr.delivery_no || '-'}</td>
-   <td className="py-3 px-4">{lr.delivery_person_name || '-'}</td>
-   <td className="py-3 px-4">{lr.delivered_at ? new Date(lr.delivered_at).toLocaleString() : '-'}</td>
-   <td className="py-3 px-4">{lr.pod_photo ? <button onClick={() => setViewPhoto(lr.pod_photo)} className="text-indigo-600 hover:text-indigo-800 flex items-center gap-1"><Camera size={13} /> View</button> : '-'}</td>
-   </tr>
-   ))}
-   </tbody>
-     </table>
-     )}
-     </div>
-     </div>
-     </div>
-     )}
+          <div>
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2.5">
+              <label className="text-xs font-semibold text-gray-600 dark:text-slate-300">
+                Select LR(s) for Delivery{' '}
+                <span className="ml-1 px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-300 tabular-nums">
+                  {selectedLRs.length} selected
+                </span>
+              </label>
+              <SearchInput
+                value={lrSearch}
+                onChange={setLrSearch}
+                placeholder="Search LR number..."
+                className="w-full sm:w-56 py-1.5"
+              />
+            </div>
+            {availableLRs.length === 0 ? (
+              <p className="text-xs text-gray-400 dark:text-slate-500 py-8 text-center border border-dashed border-gray-200 dark:border-slate-700 rounded-xl bg-gray-50/50 dark:bg-slate-800/30">
+                No loaded LRs available. Load a vehicle first.
+              </p>
+            ) : (
+              <div className="border border-gray-100 dark:border-slate-800 rounded-xl max-h-56 overflow-y-auto divide-y divide-gray-100 dark:divide-slate-800">
+                {availableLRs
+                  .filter((b) => !lrSearch || b.booking_no?.toLowerCase().includes(lrSearch.toLowerCase()))
+                  .map((b) => {
+                    const selected = selectedLRs.includes(b.id!);
+                    return (
+                      <div
+                        key={b.id}
+                        onClick={() => toggleLR(b.id!)}
+                        className={`flex items-center gap-3 px-3.5 py-2.5 text-xs cursor-pointer transition-colors ${
+                          selected ? 'bg-indigo-50/70 dark:bg-indigo-950/40' : 'hover:bg-gray-50 dark:hover:bg-slate-800/60'
+                        }`}
+                      >
+                        <input type="checkbox" checked={selected} readOnly className="rounded accent-indigo-600" />
+                        <span className="font-mono font-semibold w-28 shrink-0 text-gray-900 dark:text-slate-100">
+                          {b.booking_no}
+                        </span>
+                        <span className="text-gray-600 dark:text-slate-300 w-36 truncate">{b.consignor_name || '-'}</span>
+                        <span className="text-gray-600 dark:text-slate-300 w-36 truncate">{b.consignee_name || '-'}</span>
+                        <span className="text-gray-400 w-28 shrink-0 hidden md:inline">
+                          {b.from_location || '-'} → {b.to_location || '-'}
+                        </span>
+                        <span className="text-gray-500 w-20 shrink-0 tabular-nums hidden sm:inline">
+                          {b.actual_weight ? `${b.actual_weight} kg` : '-'}
+                        </span>
+                        <span className="text-gray-400 font-mono truncate hidden lg:inline">{b.eway_bill_no || '-'}</span>
+                      </div>
+                    );
+                  })}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
 
-  {/* History */}
-  <h2 className="font-semibold text-gray-700 mb-3">Delivery History</h2>
- <div className="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
- <div className="overflow-x-auto">
- <table className="w-full text-sm">
- <thead className="bg-gray-50 text-gray-500 text-xs uppercase">
- <tr>
- <th className="text-left py-3 px-4">Delivery #</th>
- <th className="text-left py-3 px-4">Date</th>
- <th className="text-left py-3 px-4">Delivery Person</th>
- <th className="text-left py-3 px-4">LRs</th>
- <th className="text-left py-3 px-4">Status</th>
- <th className="text-left py-3 px-4">Actions</th>
- </tr>
- </thead>
- <tbody className="divide-y divide-gray-50 ">
- {deliveries.map((d) => (
- <tr key={d.id} className="hover:bg-gray-50 :bg-gray-800 ">
- <td className="py-3 px-4 font-mono text-xs font-medium">{d.delivery_no}</td>
- <td className="py-3 px-4 text-xs">{d.delivery_date ? new Date(d.delivery_date).toLocaleDateString() : '-'}</td>
- <td className="py-3 px-4 text-xs">{d.delivery_person_name || '-'}</td>
- <td className="py-3 px-4 text-xs">{d.item_count ?? 0}</td>
- <td className="py-3 px-4">
- <span className="bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full text-xs font-medium">{d.status}</span>
- </td>
- <td className="py-3 px-4">
- <div className="flex gap-1">
-  <button onClick={async () => { const r = await fetch(`/api/deliveries/${d.id}`, { headers: getHeaders() }).then(r => r.json()); setDetail(r); }} className="p-1 hover:bg-gray-100 :bg-gray-800 rounded"><Eye size={14} className="text-gray-400 " /></button>
-  <button onClick={async () => { const r = await fetch(`/api/deliveries/${d.id}`, { headers: getHeaders() }).then(r => r.json()); printDeliverySheet(r); }} className="p-1 hover:bg-blue-50 rounded"><Printer size={14} className="text-blue-400" /></button>
-  {canDelete && <button onClick={() => remove(d.id!)} className="p-1 hover:bg-red-50 :bg-red-900/20 rounded"><Trash2 size={14} className="text-red-400" /></button>}
- </div>
- </td>
- </tr>
- ))}
- {deliveries.length === 0 && <tr><td colSpan={6} className="text-center py-10 text-gray-400 ">No deliveries yet</td></tr>}
- </tbody>
- </table>
- </div>
- </div>
+      {/* Delivered - Confirm Delivery */}
+      {tab === 'delivered' && (
+        <div className={`${cardCls} p-5 space-y-4`}>
+          <h2 className="font-semibold text-gray-900 dark:text-slate-100 text-sm">Confirm Delivery</h2>
+          <div className="flex items-end gap-3">
+            <div className="flex-1">
+              <label className={labelCls}>Delivery Number</label>
+              <input
+                type="text"
+                placeholder="Type delivery number like DLV-..."
+                value={confirmDeliveryNo}
+                onChange={(e) => setConfirmDeliveryNo(e.target.value)}
+                onKeyDown={(e) => e.key === 'Enter' && searchDelivery()}
+                className={inputCls}
+              />
+            </div>
+            <button onClick={searchDelivery} className={btnPrimaryCls}>
+              Search
+            </button>
+          </div>
 
- <Modal open={!!detail} onClose={() => setDetail(null)} title={`Delivery: ${detail?.delivery_no || ''}`} wide>
- {detail && (
- <div className="space-y-4">
- <div className="grid grid-cols-2 gap-3 text-sm">
- <div><span className="text-gray-400 ">Date:</span> {detail.delivery_date ? new Date(detail.delivery_date).toLocaleDateString() : '-'}</div>
- <div><span className="text-gray-400 ">Delivery Person:</span> {detail.delivery_person_name || '-'} {detail.delivery_person_phone ? `| ${detail.delivery_person_phone}` : ''} {detail.delivery_person_vehicle ? `| ${detail.delivery_person_vehicle}` : ''}</div>
- </div>
- <div className="border rounded-lg">
- <div className="overflow-x-auto">
- <table className="w-full text-sm">
- <thead className="bg-gray-50 text-gray-500 text-xs uppercase">
- <tr>
- <th className="text-left py-2 px-3">LR #</th>
- <th className="text-left py-2 px-3">Consignee</th>
- <th className="text-left py-2 px-3">Delivery Address</th>
- <th className="text-left py-2 px-3">Contact</th>
- <th className="text-left py-2 px-3">Nags</th>
-              <th className="text-left py-2 px-3">Weight</th>
-              <th className="text-left py-2 px-3">E-Way Bill</th>
-              <th className="text-left py-2 px-3">POD</th>
+          {confirmDelivery && (
+            <div className="space-y-3">
+              <div className="bg-gray-50/80 dark:bg-slate-800/60 border border-gray-100 dark:border-slate-800 rounded-xl p-3 text-xs text-gray-600 dark:text-slate-300 flex gap-4 flex-wrap">
+                <span>
+                  <strong>Delivery:</strong> {confirmDelivery.delivery_no}
+                </span>
+                <span>
+                  <strong>Person:</strong> {confirmDelivery.delivery_person_name || '-'}
+                </span>
+                <span>
+                  <strong>Date:</strong>{' '}
+                  {confirmDelivery.delivery_date ? new Date(confirmDelivery.delivery_date).toLocaleDateString('en-IN') : '-'}
+                </span>
+              </div>
+              <label className={labelCls}>Select LRs that were delivered (unchecked LRs will go back for re-delivery)</label>
+              <div className="border border-gray-100 dark:border-slate-800 rounded-xl overflow-hidden">
+                <div className="overflow-x-auto">
+                  <table className="w-full text-sm">
+                    <thead>
+                      <tr className={tableHeadRowCls}>
+                        <th className="text-left py-2.5 px-3 w-8"></th>
+                        <th className="text-left py-2.5 px-3 font-medium">LR #</th>
+                        <th className="text-left py-2.5 px-3 font-medium">Consignee</th>
+                        <th className="text-left py-2.5 px-3 font-medium">Address</th>
+                        <th className="text-left py-2.5 px-3 font-medium">Contact</th>
+                        <th className="text-right py-2.5 px-3 font-medium">Nags</th>
+                      </tr>
+                    </thead>
+                    <tbody className={tableBodyCls}>
+                      {(confirmDelivery.bookings || []).map((b: any) => (
+                        <tr
+                          key={b.id}
+                          onClick={() => toggleConfirmLR(b.id)}
+                          className={`cursor-pointer text-xs transition-colors ${
+                            confirmSelected.has(b.id)
+                              ? 'bg-emerald-50/70 dark:bg-emerald-950/30'
+                              : 'bg-rose-50/50 dark:bg-rose-950/20'
+                          }`}
+                        >
+                          <td className="py-2.5 px-3">
+                            <input type="checkbox" checked={confirmSelected.has(b.id)} readOnly className="rounded accent-emerald-600" />
+                          </td>
+                          <td className="py-2.5 px-3 font-mono font-semibold">{b.booking_no}</td>
+                          <td className="py-2.5 px-3">{b.consignee_name || '-'}</td>
+                          <td className="py-2.5 px-3 max-w-[160px] truncate">{b.consignee_delivery_address || b.consignee_address || '-'}</td>
+                          <td className="py-2.5 px-3">{b.consignee_contact || '-'}</td>
+                          <td className="py-2.5 px-3 text-right tabular-nums">{b.num_bags ?? '-'}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+              <div className="flex justify-end gap-2">
+                <button
+                  onClick={() => {
+                    setConfirmDelivery(null);
+                    setConfirmDeliveryNo('');
+                  }}
+                  className={btnSecondaryCls}
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={confirmDelivered}
+                  className="btn-press inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold shadow-sm shadow-emerald-600/20"
+                >
+                  <CheckCircle2 size={15} /> Confirm Delivered ({confirmSelected.size} of {(confirmDelivery.bookings || []).length})
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Delivered LRs */}
+      {tab === 'dlrs' && (
+        <div className={`${cardCls} overflow-hidden`}>
+          <div className="p-4 border-b border-gray-100 dark:border-slate-800 flex items-center justify-between">
+            <SearchInput
+              value={dlrsSearch}
+              onChange={setDlrsSearch}
+              placeholder="Search by LR number..."
+              className="w-full max-w-xs py-1.5"
+            />
+          </div>
+          <div className="overflow-x-auto">
+            {loadingDelivered ? (
+              <div className="text-center py-12 text-gray-400 text-xs">Loading delivered LRs...</div>
+            ) : deliveredLRs.length === 0 ? (
+              <div className="text-center py-12 text-gray-400 text-xs">No delivered LRs yet</div>
+            ) : (
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className={tableHeadRowCls}>
+                    <th className="text-left py-3 px-4 font-medium">LR #</th>
+                    <th className="text-left py-3 px-4 font-medium">Date</th>
+                    <th className="text-left py-3 px-4 font-medium">Consignor</th>
+                    <th className="text-left py-3 px-4 font-medium">Consignee</th>
+                    <th className="text-left py-3 px-4 font-medium">Route</th>
+                    <th className="text-right py-3 px-4 font-medium">Nags</th>
+                    <th className="text-left py-3 px-4 font-medium">Delivery #</th>
+                    <th className="text-left py-3 px-4 font-medium">Delivery Person</th>
+                    <th className="text-left py-3 px-4 font-medium">Delivered At</th>
+                    <th className="text-center py-3 px-4 font-medium">POD</th>
+                  </tr>
+                </thead>
+                <tbody className={tableBodyCls}>
+                  {deliveredLRs
+                    .filter((lr) => !dlrsSearch || lr.booking_no?.toLowerCase().includes(dlrsSearch.toLowerCase()))
+                    .map((lr) => (
+                      <tr key={lr.id} className={`${tableRowCls} text-xs`}>
+                        <td className="py-3 px-4 font-mono font-semibold text-gray-900 dark:text-slate-100">{lr.booking_no}</td>
+                        <td className="py-3 px-4 text-gray-500 dark:text-slate-400 tabular-nums">
+                          {lr.lr_date ? new Date(lr.lr_date).toLocaleDateString('en-IN') : '-'}
+                        </td>
+                        <td className="py-3 px-4 max-w-[120px] truncate" title={lr.consignor_name}>
+                          {lr.consignor_name || '-'}
+                        </td>
+                        <td className="py-3 px-4 max-w-[120px] truncate" title={lr.consignee_name}>
+                          {lr.consignee_name || '-'}
+                        </td>
+                        <td className="py-3 px-4">
+                          {lr.from_location || '-'} → {lr.to_location || '-'}
+                        </td>
+                        <td className="py-3 px-4 text-right tabular-nums">{lr.num_bags ?? '-'}</td>
+                        <td className="py-3 px-4 font-mono">{lr.delivery_no || '-'}</td>
+                        <td className="py-3 px-4">{lr.delivery_person_name || '-'}</td>
+                        <td className="py-3 px-4 tabular-nums">
+                          {lr.delivered_at ? new Date(lr.delivered_at).toLocaleString() : '-'}
+                        </td>
+                        <td className="py-3 px-4 text-center">
+                          {lr.pod_photo ? (
+                            <button
+                              onClick={() => setViewPhoto(lr.pod_photo)}
+                              className="inline-flex items-center gap-1 text-indigo-600 dark:text-indigo-400 hover:underline font-medium"
+                            >
+                              <Camera size={13} /> View
+                            </button>
+                          ) : (
+                            '-'
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                </tbody>
+              </table>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* History */}
+      <div className={`${cardCls} overflow-hidden`}>
+        <div className="px-4 sm:px-5 py-3.5 border-b border-gray-100 dark:border-slate-800 flex items-center justify-between">
+          <h2 className="font-semibold text-gray-900 dark:text-slate-100 text-sm">Delivery History</h2>
+          <span className="text-xs text-gray-400 tabular-nums">{deliveries.length} records</span>
+        </div>
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead>
+              <tr className={tableHeadRowCls}>
+                <th className="text-left py-3 px-4 font-medium">Delivery #</th>
+                <th className="text-left py-3 px-4 font-medium">Date</th>
+                <th className="text-left py-3 px-4 font-medium">Delivery Person</th>
+                <th className="text-left py-3 px-4 font-medium">LRs</th>
+                <th className="text-left py-3 px-4 font-medium">Status</th>
+                <th className="text-right py-3 px-4 font-medium">Actions</th>
               </tr>
-              </thead>
-              <tbody className="divide-y">
-              {(detail.bookings || []).map((b: any) => (
-              <tr key={b.id} className="hover:bg-gray-50 :bg-gray-800 text-xs">
-              <td className="py-2 px-3 font-mono font-medium">{b.booking_no}</td>
-              <td className="py-2 px-3">{b.consignee_name || '-'}</td>
-              <td className="py-2 px-3 max-w-[180px] truncate">{b.consignee_delivery_address || b.consignee_address || '-'}</td>
-              <td className="py-2 px-3">{b.consignee_contact || '-'}</td>
-              <td className="py-2 px-3">{b.num_bags ?? '-'}</td>
-              <td className="py-2 px-3">{b.charged_weight ?? b.actual_weight ?? '-'}</td>
-              <td className="py-2 px-3 font-mono text-[10px]">{b.eway_bill_no || '-'}</td>
-              <td className="py-2 px-3">{b.pod_photo ? <button onClick={() => setViewPhoto(b.pod_photo)} className="text-indigo-600 hover:text-indigo-800 text-[11px] flex items-center gap-1"><Camera size={12} /> View</button> : '-'}</td>
-              </tr>
+            </thead>
+            <tbody className={tableBodyCls}>
+              {deliveries.map((d) => (
+                <tr key={d.id} className={tableRowCls}>
+                  <td className="py-3 px-4 font-mono text-xs font-semibold text-gray-900 dark:text-slate-100">
+                    {d.delivery_no}
+                  </td>
+                  <td className="py-3 px-4 text-xs text-gray-500 dark:text-slate-400 tabular-nums">
+                    {d.delivery_date ? new Date(d.delivery_date).toLocaleDateString('en-IN') : '-'}
+                  </td>
+                  <td className="py-3 px-4 text-xs text-gray-700 dark:text-slate-300">{d.delivery_person_name || '-'}</td>
+                  <td className="py-3 px-4 text-xs font-semibold tabular-nums">{d.item_count ?? 0}</td>
+                  <td className="py-3 px-4">
+                    <StatusBadge status={d.status} />
+                  </td>
+                  <td className="py-3 px-4">
+                    <div className="flex items-center justify-end gap-1">
+                      <button
+                        onClick={async () => {
+                          const r = await fetch(`/api/deliveries/${d.id}`, { headers: getHeaders() }).then((r) => r.json());
+                          setDetail(r);
+                        }}
+                        className="p-1.5 hover:bg-gray-100 dark:hover:bg-slate-800 rounded-lg transition-colors"
+                      >
+                        <Eye size={14} className="text-gray-500 dark:text-slate-400" />
+                      </button>
+                      <button
+                        onClick={async () => {
+                          const r = await fetch(`/api/deliveries/${d.id}`, { headers: getHeaders() }).then((r) => r.json());
+                          printDeliverySheet(r);
+                        }}
+                        className="p-1.5 hover:bg-indigo-50 dark:hover:bg-indigo-950/60 rounded-lg transition-colors"
+                      >
+                        <Printer size={14} className="text-indigo-500 dark:text-indigo-400" />
+                      </button>
+                      {canDelete && (
+                        <button
+                          onClick={() => remove(d.id!)}
+                          className="p-1.5 hover:bg-rose-50 dark:hover:bg-rose-950/50 rounded-lg transition-colors"
+                        >
+                          <Trash2 size={14} className="text-rose-500" />
+                        </button>
+                      )}
+                    </div>
+                  </td>
+                </tr>
               ))}
-              </tbody>
-              <tfoot className="bg-gray-50 font-semibold text-xs">
- <tr>
- <td colSpan={4} className="py-2 px-3 text-right">TOTAL:</td>
- <td className="py-2 px-3">{totalBags}</td>
- <td className="py-2 px-3">{totalWeight} kg</td>
- <td></td>
- </tr>
- </tfoot>
- </table>
- </div>
- </div>
- <div className="flex justify-center">
- <button onClick={() => printDeliverySheet(detail)} className="flex items-center gap-1.5 bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700 text-sm">
- <Printer size={16} /> Print Delivery Sheet
- </button>
- </div>
- </div>
- )}
- </Modal>
+              {deliveries.length === 0 && (
+                <tr>
+                  <td colSpan={6} className="text-center py-12 text-xs text-gray-400 dark:text-slate-500">
+                    No deliveries yet
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
 
- {/* Delivery Persons Management Modal */}
- <Modal open={dpModal} onClose={() => setDpModal(false)} title="Manage Delivery Persons">
- <div className="space-y-4">
- <div className="text-xs text-gray-400 ">{deliveryPersons.length} person(s)</div>
- <div className="border rounded-lg">
- <div className="overflow-x-auto">
- <table className="w-full text-sm">
- <thead className="bg-gray-50 text-gray-500 text-xs uppercase">
- <tr>
- <th className="text-left py-2 px-3">Name</th>
- <th className="text-left py-2 px-3">Phone</th>
- <th className="text-left py-2 px-3">Vehicle</th>
- <th className="text-left py-2 px-3">Status</th>
- <th className="text-right py-2 px-3"></th>
- </tr>
- </thead>
- <tbody className="divide-y">
- {deliveryPersons.map((p) => (
- <tr key={p.id} className="hover:bg-gray-50 :bg-gray-800 text-xs">
- <td className="py-2 px-3 font-medium">{p.name}</td>
- <td className="py-2 px-3">{p.phone || '-'}</td>
- <td className="py-2 px-3">{p.vehicle_number || '-'}</td>
- <td className="py-2 px-3">
- <span className={`px-1.5 py-0.5 rounded-full text-[10px] font-medium ${p.status === 'Active' ? 'bg-green-100 text-green-700 ' : 'bg-gray-100 text-gray-600'}`}>{p.status || 'Active'}</span>
- </td>
- <td className="py-2 px-3 text-right">
-  <div className="flex gap-1 justify-end">
-  {canEdit && <button onClick={() => { setDpEdit(p); setDpForm({ name: p.name, phone: p.phone || '', vehicle_number: p.vehicle_number || '' }); }} className="p-1 hover:bg-gray-100 :bg-gray-800 rounded"><Edit2 size={12} className="text-gray-400" /></button>}
-  {canDelete && <button onClick={() => removeDP(p.id!)} className="p-1 hover:bg-red-50 rounded"><X size={12} className="text-red-400" /></button>}
-  </div>
- </td>
- </tr>
- ))}
- </tbody>
- </table>
- </div>
- </div>
- <div className="border-t border-gray-100 pt-4">
- <h4 className="text-xs font-semibold text-gray-600 mb-3">{dpEdit ? 'Edit Delivery Person' : 'Add Delivery Person'}</h4>
- <div className="grid grid-cols-3 gap-3">
- <div>
- <label className="block text-xs font-medium text-gray-500 mb-1">Name *</label>
- <input value={dpForm.name} onChange={(e) => setDpForm({ ...dpForm, name: e.target.value })} className="w-full border rounded-lg px-3 py-1.5 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
- </div>
- <div>
- <label className="block text-xs font-medium text-gray-500 mb-1">Phone</label>
- <input value={dpForm.phone || ''} onChange={(e) => setDpForm({ ...dpForm, phone: e.target.value })} className="w-full border rounded-lg px-3 py-1.5 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
- </div>
- <div>
- <label className="block text-xs font-medium text-gray-500 mb-1">Vehicle</label>
- <input value={dpForm.vehicle_number || ''} onChange={(e) => setDpForm({ ...dpForm, vehicle_number: e.target.value })} className="w-full border rounded-lg px-3 py-1.5 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
- </div>
- </div>
- <div className="flex justify-end gap-2 mt-3">
- <button onClick={() => setDpEdit(null)} className="px-3 py-1.5 text-xs text-gray-500 hover:text-gray-700">Cancel</button>
- <button onClick={saveDP} className="px-4 py-1.5 text-xs bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 font-medium">
- {dpEdit ? 'Update' : 'Add'} Person
- </button>
-  </div>
-  </div>
-  </div>
-   </Modal>
+      {/* Detail Modal */}
+      <Modal open={!!detail} onClose={() => setDetail(null)} title={`Delivery: ${detail?.delivery_no || ''}`} wide>
+        {detail && (
+          <div className="space-y-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs bg-gray-50/70 dark:bg-slate-800/50 p-3.5 rounded-xl border border-gray-100 dark:border-slate-800">
+              <div>
+                <span className="text-gray-400">Date:</span>{' '}
+                <span className="font-medium">
+                  {detail.delivery_date ? new Date(detail.delivery_date).toLocaleDateString('en-IN') : '-'}
+                </span>
+              </div>
+              <div>
+                <span className="text-gray-400">Delivery Person:</span>{' '}
+                <span className="font-medium">
+                  {detail.delivery_person_name || '-'}
+                  {detail.delivery_person_phone ? ` | ${detail.delivery_person_phone}` : ''}
+                  {detail.delivery_person_vehicle ? ` | ${detail.delivery_person_vehicle}` : ''}
+                </span>
+              </div>
+            </div>
+            <div className="border border-gray-100 dark:border-slate-800 rounded-xl overflow-hidden">
+              <div className="overflow-x-auto">
+                <table className="w-full text-sm">
+                  <thead>
+                    <tr className={tableHeadRowCls}>
+                      <th className="text-left py-2.5 px-3 font-medium">LR #</th>
+                      <th className="text-left py-2.5 px-3 font-medium">Consignee</th>
+                      <th className="text-left py-2.5 px-3 font-medium">Delivery Address</th>
+                      <th className="text-left py-2.5 px-3 font-medium">Contact</th>
+                      <th className="text-right py-2.5 px-3 font-medium">Nags</th>
+                      <th className="text-right py-2.5 px-3 font-medium">Weight</th>
+                      <th className="text-left py-2.5 px-3 font-medium">E-Way Bill</th>
+                      <th className="text-center py-2.5 px-3 font-medium">POD</th>
+                    </tr>
+                  </thead>
+                  <tbody className={tableBodyCls}>
+                    {(detail.bookings || []).map((b: any) => (
+                      <tr key={b.id} className={`${tableRowCls} text-xs`}>
+                        <td className="py-2.5 px-3 font-mono font-semibold">{b.booking_no}</td>
+                        <td className="py-2.5 px-3">{b.consignee_name || '-'}</td>
+                        <td className="py-2.5 px-3 max-w-[180px] truncate">{b.consignee_delivery_address || b.consignee_address || '-'}</td>
+                        <td className="py-2.5 px-3">{b.consignee_contact || '-'}</td>
+                        <td className="py-2.5 px-3 text-right tabular-nums">{b.num_bags ?? '-'}</td>
+                        <td className="py-2.5 px-3 text-right tabular-nums">{b.charged_weight ?? b.actual_weight ?? '-'}</td>
+                        <td className="py-2.5 px-3 font-mono text-[11px]">{b.eway_bill_no || '-'}</td>
+                        <td className="py-2.5 px-3 text-center">
+                          {b.pod_photo ? (
+                            <button
+                              onClick={() => setViewPhoto(b.pod_photo)}
+                              className="inline-flex items-center gap-1 text-indigo-600 dark:text-indigo-400 hover:underline text-[11px]"
+                            >
+                              <Camera size={12} /> View
+                            </button>
+                          ) : (
+                            '-'
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                  <tfoot className="bg-gray-50/70 dark:bg-slate-800/60 font-semibold text-xs border-t border-gray-100 dark:border-slate-800">
+                    <tr>
+                      <td colSpan={4} className="py-2.5 px-3 text-right">
+                        TOTAL:
+                      </td>
+                      <td className="py-2.5 px-3 text-right tabular-nums">{totalBags}</td>
+                      <td className="py-2.5 px-3 text-right tabular-nums">{totalWeight} kg</td>
+                      <td colSpan={2}></td>
+                    </tr>
+                  </tfoot>
+                </table>
+              </div>
+            </div>
+            <div className="flex justify-center pt-1">
+              <button onClick={() => printDeliverySheet(detail)} className={btnPrimaryCls}>
+                <Printer size={15} /> Print Delivery Sheet
+              </button>
+              <button onClick={async () => {
+                try {
+                  await api.whatsapp.sendDelivery(detail.id!);
+                  alert('Delivery status sent via WhatsApp');
+                } catch (err: any) { alert(err.message || 'Failed to send delivery status'); }
+              }} className="flex items-center gap-1.5 bg-indigo-600 text-white px-3 py-1.5 rounded-lg hover:bg-indigo-700 text-xs ml-2">
+                <Send size={14} /> WhatsApp
+              </button>
+            </div>
+          </div>
+        )}
+      </Modal>
 
-   {viewPhoto && (
-   <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80" onClick={() => setViewPhoto(null)}>
-   <div className="relative max-w-lg w-full mx-3" onClick={(e) => e.stopPropagation()}>
-   <button onClick={() => setViewPhoto(null)} className="absolute -top-8 right-0 text-white/60 hover:text-white text-sm">Close</button>
-   <img src={viewPhoto} alt="POD" className="w-full rounded-lg shadow-2xl" />
-   </div>
-   </div>
-   )}
-   </div>
-   );
+      {/* Delivery Persons Management Modal */}
+      <Modal open={dpModal} onClose={() => setDpModal(false)} title="Manage Delivery Persons">
+        <div className="space-y-4">
+          <div className="text-xs text-gray-400">{deliveryPersons.length} person(s)</div>
+          <div className="border border-gray-100 dark:border-slate-800 rounded-xl overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className={tableHeadRowCls}>
+                    <th className="text-left py-2.5 px-3 font-medium">Name</th>
+                    <th className="text-left py-2.5 px-3 font-medium">Phone</th>
+                    <th className="text-left py-2.5 px-3 font-medium">Vehicle</th>
+                    <th className="text-left py-2.5 px-3 font-medium">Status</th>
+                    <th className="text-right py-2.5 px-3"></th>
+                  </tr>
+                </thead>
+                <tbody className={tableBodyCls}>
+                  {deliveryPersons.map((p) => (
+                    <tr key={p.id} className={`${tableRowCls} text-xs`}>
+                      <td className="py-2.5 px-3 font-medium">{p.name}</td>
+                      <td className="py-2.5 px-3">{p.phone || '-'}</td>
+                      <td className="py-2.5 px-3">{p.vehicle_number || '-'}</td>
+                      <td className="py-2.5 px-3">
+                        <StatusBadge status={p.status || 'Active'} />
+                      </td>
+                      <td className="py-2.5 px-3 text-right">
+                        <div className="flex gap-1 justify-end">
+                          {canEdit && (
+                            <button
+                              onClick={() => {
+                                setDpEdit(p);
+                                setDpForm({ name: p.name, phone: p.phone || '', vehicle_number: p.vehicle_number || '' });
+                              }}
+                              className="p-1 hover:bg-gray-100 dark:hover:bg-slate-800 rounded-lg"
+                            >
+                              <Edit2 size={12} className="text-gray-400" />
+                            </button>
+                          )}
+                          {canDelete && (
+                            <button
+                              onClick={() => removeDP(p.id!)}
+                              className="p-1 hover:bg-rose-50 dark:hover:bg-rose-950/50 rounded-lg"
+                            >
+                              <X size={12} className="text-rose-400" />
+                            </button>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div className="border-t border-gray-100 dark:border-slate-800 pt-4">
+            <h4 className="text-xs font-semibold text-gray-700 dark:text-slate-300 mb-3">
+              {dpEdit ? 'Edit Delivery Person' : 'Add Delivery Person'}
+            </h4>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label className={labelCls}>Name *</label>
+                <input
+                  value={dpForm.name}
+                  onChange={(e) => setDpForm({ ...dpForm, name: e.target.value })}
+                  className={inputCls}
+                />
+              </div>
+              <div>
+                <label className={labelCls}>Phone</label>
+                <input
+                  value={dpForm.phone || ''}
+                  onChange={(e) => setDpForm({ ...dpForm, phone: e.target.value })}
+                  className={inputCls}
+                />
+              </div>
+              <div>
+                <label className={labelCls}>Vehicle</label>
+                <input
+                  value={dpForm.vehicle_number || ''}
+                  onChange={(e) => setDpForm({ ...dpForm, vehicle_number: e.target.value })}
+                  className={inputCls}
+                />
+              </div>
+            </div>
+            <div className="flex justify-end gap-2 mt-4">
+              <button onClick={() => setDpEdit(null)} className={btnSecondaryCls}>
+                Cancel
+              </button>
+              <button onClick={saveDP} className={btnPrimaryCls}>
+                {dpEdit ? 'Update' : 'Add'} Person
+              </button>
+            </div>
+          </div>
+        </div>
+      </Modal>
+
+      {viewPhoto && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center modal-backdrop p-4" onClick={() => setViewPhoto(null)}>
+          <div className="relative max-w-lg w-full" onClick={(e) => e.stopPropagation()}>
+            <button
+              onClick={() => setViewPhoto(null)}
+              className="absolute -top-9 right-0 text-white/80 hover:text-white text-xs font-medium bg-slate-900/70 px-3 py-1 rounded-full"
+            >
+              Close
+            </button>
+            <img src={viewPhoto} alt="POD" className="w-full rounded-2xl shadow-2xl" />
+          </div>
+        </div>
+      )}
+    </div>
+  );
 }

@@ -23,6 +23,7 @@ import {
   trackingRouter,
   dataioRouter,
   lrrSearchRouter,
+  whatsappRouter,
 } from './routes/index.js';
 
 const app = express();
@@ -61,6 +62,7 @@ app.use('/api/receivings', receivingsRouter);
 app.use('/api/delivery-persons', deliveryPersonsRouter);
 app.use('/api/dataio', dataioRouter);
 app.use('/api/lrr-search', lrrSearchRouter);
+app.use('/api/whatsapp', whatsappRouter);
 
 app.get('/api/search', (req, res) => {
   const q = (req.query.q as string || '').trim();

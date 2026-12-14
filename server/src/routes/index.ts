@@ -19,3 +19,4 @@ export { trackingRouter } from './tracking.js';
 export { default as dataioRouter } from './dataio.js';
 export { camerasRouter } from './warehouseCameras.js';
 export { lrrSearchRouter } from './lrr-search.js';
+export { whatsappRouter } from './whatsapp.js';

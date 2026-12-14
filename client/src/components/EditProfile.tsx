@@ -1,24 +1,29 @@
 import { useState } from 'react';
-import { X } from 'lucide-react';
+import { X, Moon, Sun } from 'lucide-react';
+import { useTheme } from '../ThemeContext';
+import { useToast } from '../ToastContext';
+import { btnPrimaryCls, btnSecondaryCls, inputCls, labelCls } from './ui';
 
 const BASE = import.meta.env.VITE_API_URL || '/api';
 
 export default function EditProfile({ onClose }: { onClose: () => void }) {
+  const { theme, toggle } = useTheme();
+  const { success, error } = useToast();
+  const dark = theme === 'dark';
   const token = localStorage.getItem('token');
   const [username, setUsername] = useState('');
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
-  const [msg, setMsg] = useState('');
   const [err, setErr] = useState('');
 
   const handleSave = async () => {
-    setMsg(''); setErr('');
+    setErr('');
     if (!currentPassword && !username && !newPassword) {
-      setErr('No changes to save');
+      error('No changes to save');
       return;
     }
     if (newPassword && !currentPassword) {
-      setErr('Current password required to set new password');
+      error('Current password required to set new password');
       return;
     }
     const body: Record<string, string> = {};
@@ -32,38 +37,82 @@ export default function EditProfile({ onClose }: { onClose: () => void }) {
     });
     if (!res.ok) {
       const d = await res.json();
-      setErr(d.error || 'Failed to update profile');
+      error(d.error || 'Failed to update profile');
       return;
     }
-    setMsg('Profile updated successfully');
-    setTimeout(onClose, 1200);
+    success('Profile updated successfully');
+    setTimeout(onClose, 800);
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40" onClick={onClose}>
-      <div className="bg-white rounded-xl shadow-xl w-full max-w-sm mx-3 p-5" onClick={(e) => e.stopPropagation()}>
-        <div className="flex items-center justify-between mb-4">
-          <h2 className="text-base font-semibold text-gray-900">Edit Profile</h2>
-          <button onClick={onClose} className="p-1 rounded-lg hover:bg-gray-100 text-gray-400"><X size={18} /></button>
+    <div className="fixed inset-0 z-50 flex items-center justify-center modal-backdrop p-4" onClick={onClose}>
+      <div
+        className="modal-content bg-white dark:bg-slate-900 dark:text-slate-100 rounded-2xl border border-gray-100 dark:border-slate-800 shadow-2xl w-full max-w-sm overflow-hidden"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100 dark:border-slate-800">
+          <h2 className="text-base font-semibold text-gray-900 dark:text-slate-100">Edit Profile</h2>
+          <button
+            onClick={onClose}
+            className="p-1.5 rounded-xl hover:bg-gray-100 dark:hover:bg-slate-800 text-gray-400 transition-colors"
+          >
+            <X size={18} />
+          </button>
         </div>
-        <div className="space-y-3">
+
+        <div className="p-5 space-y-3.5">
           <div>
-            <label className="text-xs text-gray-500 mb-1 block">New Username (leave blank to keep)</label>
-            <input value={username} onChange={(e) => setUsername(e.target.value)} placeholder="New username" className="w-full border rounded-lg px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
+            <label className={labelCls}>New Username (leave blank to keep)</label>
+            <input
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
+              placeholder="New username"
+              className={inputCls}
+            />
           </div>
           <div>
-            <label className="text-xs text-gray-500 mb-1 block">Current Password</label>
-            <input type="password" value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} placeholder="Current password" className="w-full border rounded-lg px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
+            <label className={labelCls}>Current Password</label>
+            <input
+              type="password"
+              value={currentPassword}
+              onChange={(e) => setCurrentPassword(e.target.value)}
+              placeholder="Current password"
+              className={inputCls}
+            />
           </div>
           <div>
-            <label className="text-xs text-gray-500 mb-1 block">New Password (leave blank to keep)</label>
-            <input type="password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} placeholder="New password" className="w-full border rounded-lg px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
+            <label className={labelCls}>New Password (leave blank to keep)</label>
+            <input
+              type="password"
+              value={newPassword}
+              onChange={(e) => setNewPassword(e.target.value)}
+              placeholder="New password"
+              className={inputCls}
+            />
           </div>
-          {msg && <p className="text-sm text-green-600">{msg}</p>}
-          {err && <p className="text-sm text-red-600">{err}</p>}
-          <div className="flex gap-2 pt-1">
-            <button onClick={handleSave} className="flex-1 bg-indigo-600 text-white rounded-lg py-2 text-sm font-medium hover:bg-indigo-700 transition-colors">Save</button>
-            <button onClick={onClose} className="flex-1 bg-gray-100 text-gray-700 rounded-lg py-2 text-sm font-medium hover:bg-gray-200 transition-colors">Cancel</button>
+
+          <div className="flex items-center justify-between pt-1 px-3 py-2.5 rounded-xl bg-gray-50 dark:bg-slate-800/60 border border-gray-100 dark:border-slate-800">
+            <span className="text-xs font-medium text-gray-600 dark:text-slate-300">Appearance</span>
+            <button
+              onClick={toggle}
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium transition-colors ${
+                dark ? 'bg-indigo-600 text-white' : 'bg-white border border-gray-200 text-gray-700 shadow-sm'
+              }`}
+            >
+              {dark ? <Moon size={13} /> : <Sun size={13} className="text-amber-500" />}
+              <span>{dark ? 'Dark' : 'Light'}</span>
+            </button>
+          </div>
+
+          {err && <p className="text-xs text-rose-600 dark:text-rose-400">{err}</p>}
+
+          <div className="flex gap-2.5 pt-2">
+            <button onClick={onClose} className={`${btnSecondaryCls} flex-1`}>
+              Cancel
+            </button>
+            <button onClick={handleSave} className={`${btnPrimaryCls} flex-1`}>
+              Save Changes
+            </button>
           </div>
         </div>
       </div>

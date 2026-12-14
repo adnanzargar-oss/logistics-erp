@@ -24,7 +24,9 @@ async function request<T>(url: string, options?: RequestInit): Promise<T> {
 export const api = {
   dashboard: {
     get: () => request<any>('/dashboard'),
+    activity: () => request<any[]>('/dashboard/activity'),
   },
+  search: (q: string) => request<any[]>(`/search?q=${encodeURIComponent(q)}`),
   fleet: {
     list: () => request<any[]>('/fleet'),
   },
@@ -106,6 +108,7 @@ export const api = {
   deliveries: {
     list: () => request<any[]>('/deliveries'),
     get: (id: number) => request<any>(`/deliveries/${id}`),
+    podSearch: (q: string) => request<any[]>(`/deliveries/pod/search?q=${encodeURIComponent(q)}`),
   },
   deliveryPersons: {
     list: (status?: string) => request<any[]>(`/delivery-persons${status ? `?status=${status}` : ''}`),
@@ -131,5 +134,17 @@ export const api = {
     categories: () => request<any[]>('/expenses/categories'),
     create: (data: any) => request<any>('/expenses', { method: 'POST', body: JSON.stringify(data) }),
     delete: (id: number) => request<any>(`/expenses/${id}`, { method: 'DELETE' }),
+  },
+  whatsapp: {
+    status: () => request<any>('/whatsapp/status'),
+    sessions: () => request<any[]>('/whatsapp/sessions'),
+    start: () => request<any>('/whatsapp/sessions/start', { method: 'POST' }),
+    qr: () => request<any>('/whatsapp/sessions/qr'),
+    sendText: (phone: string, text: string) => request<any>('/whatsapp/send-text', {
+      method: 'POST',
+      body: JSON.stringify({ phone, text }),
+    }),
+    sendInvoice: (id: number) => request<any>(`/whatsapp/send-invoice/${id}`, { method: 'POST' }),
+    sendDelivery: (id: number) => request<any>(`/whatsapp/send-delivery/${id}`, { method: 'POST' }),
   },
 };

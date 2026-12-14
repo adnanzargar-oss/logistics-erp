@@ -1,29 +1,45 @@
 import { useEffect, useState, useCallback } from 'react';
 import { api } from '../api';
 import { Vehicle, Warehouse, Receiving } from '../types';
-import { ArrowDownToLine, Plus, Trash2, Printer, Eye, AlertTriangle } from 'lucide-react';
+import { ArrowDownToLine, Plus, Trash2, Printer, Eye, AlertTriangle, Search, PackageCheck, CalendarCheck2 } from 'lucide-react';
 import Modal from './Modal';
+import {
+  PageHeader,
+  StatTile,
+  StatusBadge,
+  FilterTabs,
+  btnPrimaryCls,
+  btnSecondaryCls,
+  cardCls,
+  inputCls,
+  selectCls,
+  labelCls,
+  tableHeadRowCls,
+  tableBodyCls,
+  tableRowCls,
+} from './ui';
 
 const COMPANY = {
- name: 'Planet Transport Pvt Ltd.',
- regdOffice: 'Tengpora, Byepass Srinagar-190010',
- phone: '9419428505, 9906661400',
+  name: 'Planet Transport Pvt Ltd.',
+  regdOffice: 'Tengpora, Byepass Srinagar-190010',
+  phone: '9419428505, 9906661400',
 };
 
 function toTitleCase(s: string): string {
- if (!s) return '-';
- return s.replace(/\w\S*/g, (w) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase());
+  if (!s) return '-';
+  return s.replace(/\w\S*/g, (w) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase());
 }
 
 function printReceivingSheet(receiving: any) {
- const bookings = receiving.bookings || [];
- const totalBags = bookings.reduce((s: number, b: any) => s + (b.num_bags ?? 0), 0);
- const totalReceived = bookings.reduce((s: number, b: any) => s + (b.bags_received ?? 0), 0);
- const totalShort = bookings.reduce((s: number, b: any) => s + (b.short_bags ?? 0), 0);
+  const bookings = receiving.bookings || [];
+  const totalBags = bookings.reduce((s: number, b: any) => s + (b.num_bags ?? 0), 0);
+  const totalReceived = bookings.reduce((s: number, b: any) => s + (b.bags_received ?? 0), 0);
+  const totalShort = bookings.reduce((s: number, b: any) => s + (b.short_bags ?? 0), 0);
 
- const rows = bookings.map((b: any) => {
- const short = b.short_bags ?? 0;
- return `<tr${short > 0 ? ' style="background:#fff0f0;"' : ''}>
+  const rows = bookings
+    .map((b: any) => {
+      const short = b.short_bags ?? 0;
+      return `<tr${short > 0 ? ' style="background:#fff0f0;"' : ''}>
  <td>${b.booking_no || '-'}</td>
  <td>${toTitleCase(b.consignor_name || '')}</td>
  <td>${toTitleCase(b.consignee_name || '')}</td>
@@ -32,11 +48,12 @@ function printReceivingSheet(receiving: any) {
  <td class="r">${short}</td>
  <td>${b.notes || ''}</td>
  </tr>`;
- }).join('');
+    })
+    .join('');
 
- const hasShortages = bookings.some((b: any) => (b.short_bags ?? 0) > 0);
+  const hasShortages = bookings.some((b: any) => (b.short_bags ?? 0) > 0);
 
- const html = `<!DOCTYPE html>
+  const html = `<!DOCTYPE html>
 <html>
 <head><meta charset="utf-8"><title>Goods Received Note - ${receiving.receiving_no}</title>
 <style>
@@ -163,470 +180,644 @@ function printReceivingSheet(receiving: any) {
 
 </body></html>`;
 
- const win = window.open('', '_blank');
- if (!win) { alert('Please allow popups for printing.'); return; }
- win.document.write(html);
- win.document.close();
- win.focus();
- setTimeout(() => win.print(), 500);
+  const win = window.open('', '_blank');
+  if (!win) {
+    alert('Please allow popups for printing.');
+    return;
+  }
+  win.document.write(html);
+  win.document.close();
+  win.focus();
+  setTimeout(() => win.print(), 500);
 }
 
 export default function Receivings({ tabs }: { tabs?: string[] | null }) {
   const allowedTabs = tabs ? (['today', 'history'] as const).filter((t) => tabs.includes(t)) : (['today', 'history'] as const);
- const defaultTab = allowedTabs[0] || 'today';
- const [receivings, setReceivings] = useState<Receiving[]>([]);
- const [vehicles, setVehicles] = useState<Vehicle[]>([]);
- const [warehouses, setWarehouses] = useState<Warehouse[]>([]);
- const [tab, setTab] = useState<'today' | 'history'>(defaultTab);
- const [selectedVehicle, setSelectedVehicle] = useState<number | ''>('');
- const [selectedWarehouse, setSelectedWarehouse] = useState<number | ''>('');
- const [receivingDate, setReceivingDate] = useState(new Date().toISOString().slice(0, 10));
- const [vehicleLoads, setVehicleLoads] = useState<any[]>([]);
- const [selectedLoad, setSelectedLoad] = useState<any>(null);
- const [bookingReceivings, setBookingReceivings] = useState<Record<number, number>>({});
- const [detail, setDetail] = useState<Receiving | null>(null);
- const [loadSearch, setLoadSearch] = useState('');
- const [searchResults, setSearchResults] = useState<any[]>([]);
- const [searching, setSearching] = useState(false);
- const [shortageNotes, setShortageNotes] = useState<Record<number, string>>({});
+  const defaultTab = allowedTabs[0] || 'today';
+  const [receivings, setReceivings] = useState<Receiving[]>([]);
+  const [vehicles, setVehicles] = useState<Vehicle[]>([]);
+  const [warehouses, setWarehouses] = useState<Warehouse[]>([]);
+  const [tab, setTab] = useState<'today' | 'history'>(defaultTab);
+  const [selectedVehicle, setSelectedVehicle] = useState<number | ''>('');
+  const [selectedWarehouse, setSelectedWarehouse] = useState<number | ''>('');
+  const [receivingDate, setReceivingDate] = useState(new Date().toISOString().slice(0, 10));
+  const [vehicleLoads, setVehicleLoads] = useState<any[]>([]);
+  const [selectedLoad, setSelectedLoad] = useState<any>(null);
+  const [bookingReceivings, setBookingReceivings] = useState<Record<number, number>>({});
+  const [detail, setDetail] = useState<Receiving | null>(null);
+  const [loadSearch, setLoadSearch] = useState('');
+  const [searchResults, setSearchResults] = useState<any[]>([]);
+  const [searching, setSearching] = useState(false);
+  const [shortageNotes, setShortageNotes] = useState<Record<number, string>>({});
 
- const today = new Date().toISOString().slice(0, 10);
- const todayReceivings = receivings.filter((r) => r.receiving_date === today || r.created_at?.startsWith(today));
- const historyReceivings = receivings.filter((r) => r.receiving_date !== today && !r.created_at?.startsWith(today));
+  const today = new Date().toISOString().slice(0, 10);
+  const todayReceivings = receivings.filter((r) => r.receiving_date === today || r.created_at?.startsWith(today));
+  const historyReceivings = receivings.filter((r) => r.receiving_date !== today && !r.created_at?.startsWith(today));
 
- const load = useCallback(() => {
- Promise.all([
- api.receivings.list().then(setReceivings),
- api.vehicles.list('Active').then(setVehicles),
- api.warehouses.list().then(setWarehouses),
- ]);
- }, []);
+  const load = useCallback(() => {
+    Promise.all([
+      api.receivings.list().then(setReceivings),
+      api.vehicles.list('Active').then(setVehicles),
+      api.warehouses.list().then(setWarehouses),
+    ]);
+  }, []);
 
- useEffect(() => { load(); }, [load]);
+  useEffect(() => {
+    load();
+  }, [load]);
 
- const searchLoad = async () => {
- if (!loadSearch.trim()) return;
- setSearching(true);
- try {
- const results = await api.loadings.search(loadSearch.trim());
- setSearchResults(results);
- } finally {
- setSearching(false);
- }
- };
+  const searchLoad = async () => {
+    if (!loadSearch.trim()) return;
+    setSearching(true);
+    try {
+      const results = await api.loadings.search(loadSearch.trim());
+      setSearchResults(results);
+    } finally {
+      setSearching(false);
+    }
+  };
 
- const selectSearchResult = (load: any) => {
- setSelectedVehicle(load.vehicle_id || '');
- const normalized = {
- ...load,
- bookings: (load.bookings || []).map((b: any) => ({ ...b, booking_id: b.id, booking_no: b.booking_no, num_bags: b.num_bags })),
- };
- setSelectedLoad(normalized);
- const initial: Record<number, number> = {};
- (normalized.bookings || []).forEach((b: any) => {
- initial[b.booking_id] = b.num_bags ?? 0;
- });
- setBookingReceivings(initial);
- setVehicleLoads([normalized]);
- setLoadSearch('');
- setSearchResults([]);
- setShortageNotes({});
- };
+  const selectSearchResult = (loadItem: any) => {
+    setSelectedVehicle(loadItem.vehicle_id || '');
+    const normalized = {
+      ...loadItem,
+      bookings: (loadItem.bookings || []).map((b: any) => ({ ...b, booking_id: b.id, booking_no: b.booking_no, num_bags: b.num_bags })),
+    };
+    setSelectedLoad(normalized);
+    const initial: Record<number, number> = {};
+    (normalized.bookings || []).forEach((b: any) => {
+      initial[b.booking_id] = b.num_bags ?? 0;
+    });
+    setBookingReceivings(initial);
+    setVehicleLoads([normalized]);
+    setLoadSearch('');
+    setSearchResults([]);
+    setShortageNotes({});
+  };
 
- const handleVehicleChange = async (vehicleId: number | '') => {
- setSelectedVehicle(vehicleId);
- setSelectedLoad(null);
- setBookingReceivings({});
- setLoadSearch('');
- setSearchResults([]);
- if (vehicleId) {
- const loads = await api.receivings.loads(Number(vehicleId));
- setVehicleLoads(loads);
- } else {
- setVehicleLoads([]);
- }
- };
+  const handleVehicleChange = async (vehicleId: number | '') => {
+    setSelectedVehicle(vehicleId);
+    setSelectedLoad(null);
+    setBookingReceivings({});
+    setLoadSearch('');
+    setSearchResults([]);
+    if (vehicleId) {
+      const loads = await api.receivings.loads(Number(vehicleId));
+      setVehicleLoads(loads);
+    } else {
+      setVehicleLoads([]);
+    }
+  };
 
- const selectLoad = (load: any) => {
- setSelectedLoad(load);
- const initial: Record<number, number> = {};
- load.bookings.forEach((b: any) => {
- initial[b.booking_id] = b.num_bags ?? 0;
- });
- setBookingReceivings(initial);
- setShortageNotes({});
- };
+  const selectLoad = (loadItem: any) => {
+    setSelectedLoad(loadItem);
+    const initial: Record<number, number> = {};
+    loadItem.bookings.forEach((b: any) => {
+      initial[b.booking_id] = b.num_bags ?? 0;
+    });
+    setBookingReceivings(initial);
+    setShortageNotes({});
+  };
 
- const updateReceivedBags = (bookingId: number, val: string) => {
- setBookingReceivings((prev) => ({ ...prev, [bookingId]: Number(val) || 0 }));
- };
+  const updateReceivedBags = (bookingId: number, val: string) => {
+    setBookingReceivings((prev) => ({ ...prev, [bookingId]: Number(val) || 0 }));
+  };
 
- const saveReceiving = async () => {
- if (!selectedVehicle) { alert('Please select a vehicle'); return; }
- if (!selectedWarehouse) { alert('Please select a warehouse'); return; }
- if (!selectedLoad || !selectedLoad.bookings || selectedLoad.bookings.length === 0) { alert('No LRs to receive'); return; }
+  const saveReceiving = async () => {
+    if (!selectedVehicle) {
+      alert('Please select a vehicle');
+      return;
+    }
+    if (!selectedWarehouse) {
+      alert('Please select a warehouse');
+      return;
+    }
+    if (!selectedLoad || !selectedLoad.bookings || selectedLoad.bookings.length === 0) {
+      alert('No LRs to receive');
+      return;
+    }
 
- const bookingItems = selectedLoad.bookings.map((b: any) => ({
- booking_id: b.booking_id,
- bags_received: bookingReceivings[b.booking_id] ?? 0,
- num_bags: b.num_bags ?? 0,
- notes: (b.num_bags ?? 0) - (bookingReceivings[b.booking_id] ?? 0) > 0
- ? (shortageNotes[b.booking_id] || `Short: ${(b.num_bags ?? 0) - (bookingReceivings[b.booking_id] ?? 0)} bags`)
- : '',
- }));
+    const bookingItems = selectedLoad.bookings.map((b: any) => ({
+      booking_id: b.booking_id,
+      bags_received: bookingReceivings[b.booking_id] ?? 0,
+      num_bags: b.num_bags ?? 0,
+      notes:
+        (b.num_bags ?? 0) - (bookingReceivings[b.booking_id] ?? 0) > 0
+          ? shortageNotes[b.booking_id] || `Short: ${(b.num_bags ?? 0) - (bookingReceivings[b.booking_id] ?? 0)} bags`
+          : '',
+    }));
 
- await api.receivings.create({
- vehicle_id: selectedVehicle,
- warehouse_id: selectedWarehouse,
- receiving_date: receivingDate,
- driver_name: selectedLoad.driver_name,
- driver_phone: selectedLoad.driver_phone,
- license_number: selectedLoad.license_number,
- bookings: bookingItems,
- });
+    await api.receivings.create({
+      vehicle_id: selectedVehicle,
+      warehouse_id: selectedWarehouse,
+      receiving_date: receivingDate,
+      driver_name: selectedLoad.driver_name,
+      driver_phone: selectedLoad.driver_phone,
+      license_number: selectedLoad.license_number,
+      bookings: bookingItems,
+    });
 
- setSelectedVehicle('');
- setSelectedWarehouse('');
- setVehicleLoads([]);
- setSelectedLoad(null);
- setBookingReceivings({});
- load();
- };
+    setSelectedVehicle('');
+    setSelectedWarehouse('');
+    setVehicleLoads([]);
+    setSelectedLoad(null);
+    setBookingReceivings({});
+    load();
+  };
 
- const remove = async (id: number) => {
- if (confirm('Delete this receiving record?')) {
- await api.receivings.delete(id);
- load();
- }
- };
+  const remove = async (id: number) => {
+    if (confirm('Delete this receiving record?')) {
+      await api.receivings.delete(id);
+      load();
+    }
+  };
 
- const totalBags = (detail?.bookings || []).reduce((s: number, b: any) => s + (b.num_bags ?? 0), 0);
- const totalReceived = (detail?.bookings || []).reduce((s: number, b: any) => s + (b.bags_received ?? 0), 0);
- const totalShort = (detail?.bookings || []).reduce((s: number, b: any) => s + (b.short_bags ?? 0), 0);
+  const totalBags = (detail?.bookings || []).reduce((s: number, b: any) => s + (b.num_bags ?? 0), 0);
+  const totalReceived = (detail?.bookings || []).reduce((s: number, b: any) => s + (b.bags_received ?? 0), 0);
+  const totalShort = (detail?.bookings || []).reduce((s: number, b: any) => s + (b.short_bags ?? 0), 0);
 
- return (
- <div>
- <div className="flex items-center justify-between mb-6">
- <div className="flex items-center gap-2">
- <ArrowDownToLine className="text-indigo-600" size={24} />
- <h1 className="text-2xl font-bold text-gray-800 ">Load Receiving</h1>
- </div>
- </div>
+  const tabItems = [
+    ...(allowedTabs.includes('today') ? [{ id: 'today' as const, label: 'Today', count: todayReceivings.length }] : []),
+    ...(allowedTabs.includes('history') ? [{ id: 'history' as const, label: 'History', count: historyReceivings.length }] : []),
+  ];
 
- {/* New Receiving Form */}
- <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-5 mb-6">
- <h2 className="font-semibold text-gray-700 mb-4">Receive Vehicle Load</h2>
+  const displayedReceivings = tab === 'today' ? todayReceivings : historyReceivings;
 
- {/* Search Load */}
- <div className="flex items-center gap-2 mb-4 pb-4 border-b ">
- <div className="flex-1">
- <label className="block text-xs font-medium text-gray-500 mb-1">Search Load Number</label>
- <div className="flex gap-2">
- <input
- type="text"
- placeholder="Type loading number like LD-..."
- value={loadSearch}
- onChange={(e) => setLoadSearch(e.target.value)}
- onKeyDown={(e) => e.key === 'Enter' && searchLoad()}
- className="flex-1 border rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 outline-none"
- />
- <button onClick={searchLoad} disabled={searching} className="px-4 py-2 text-sm bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 font-medium disabled:opacity-50">
- {searching ? 'Searching...' : 'Search'}
- </button>
- </div>
- </div>
- </div>
+  return (
+    <div className="space-y-4 animate-fade-in">
+      <PageHeader
+        icon={ArrowDownToLine}
+        title="Load Receiving"
+        subtitle="Check in arriving vehicles, verify bag counts, and record shortages"
+      />
 
- {/* Search Results */}
- {searchResults.length > 0 && (
- <div className="mb-4">
- <label className="block text-xs font-medium text-gray-500 mb-2">Search Results</label>
- <div className="border rounded-lg divide-y">
- {searchResults.map((load) => (
- <div key={load.id} className="flex items-center justify-between px-3 py-2 text-sm hover:bg-gray-50 :bg-gray-800">
- <div>
- <span className="font-mono font-medium">{load.loading_no}</span>
- <span className="text-gray-400 mx-2">|</span>
- <span className="text-gray-600 ">{load.vehicle_reg || '-'}</span>
- <span className="text-gray-400 mx-2">|</span>
- <span>{load.driver_name || '-'}</span>
- <span className="text-gray-400 mx-2">|</span>
- <span className="text-xs text-gray-500">{load.loading_date ? new Date(load.loading_date).toLocaleDateString() : '-'}</span>
- <span className="text-gray-400 mx-2">|</span>
- <span className="text-xs">{load.item_count} LRs</span>
- </div>
- <button onClick={() => selectSearchResult(load)} className="px-3 py-1 text-xs bg-indigo-100 text-indigo-700 rounded hover:bg-indigo-200 :bg-indigo-900/50">Select</button>
- </div>
- ))}
- </div>
- </div>
- )}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+        <StatTile label="Total Receivings" value={receivings.length} icon={PackageCheck} />
+        <StatTile
+          label="Received Today"
+          value={todayReceivings.length}
+          icon={CalendarCheck2}
+          iconBg="bg-emerald-50 dark:bg-emerald-950/70"
+          iconColor="text-emerald-600 dark:text-emerald-400"
+        />
+        <StatTile
+          label="Warehouses"
+          value={warehouses.length}
+          icon={ArrowDownToLine}
+          iconBg="bg-purple-50 dark:bg-purple-950/70"
+          iconColor="text-purple-600 dark:text-purple-400"
+        />
+      </div>
 
- <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-4">
- <div>
- <label className="block text-xs font-medium text-gray-500 mb-1">Vehicle *</label>
- <select value={selectedVehicle} onChange={(e) => handleVehicleChange(Number(e.target.value) || '')} className="w-full border rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
- <option value="">Select vehicle</option>
- {vehicles.map((v) => <option key={v.id} value={v.id!}>{v.reg_number} ({v.type})</option>)}
- </select>
- </div>
- <div>
- <label className="block text-xs font-medium text-gray-500 mb-1">Warehouse *</label>
- <select value={selectedWarehouse} onChange={(e) => setSelectedWarehouse(Number(e.target.value) || '')} className="w-full border rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
- <option value="">Select warehouse</option>
- {warehouses.map((w) => <option key={w.id} value={w.id!}>{w.code ? `${w.code} - ` : ''}{w.name}</option>)}
- </select>
- </div>
- <div>
- <label className="block text-xs font-medium text-gray-500 mb-1">Receiving Date</label>
- <input type="date" value={receivingDate} onChange={(e) => setReceivingDate(e.target.value)} className="w-full border rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
- </div>
- <div className="flex items-end">
- <button onClick={saveReceiving} className="w-full flex items-center justify-center gap-1.5 bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700 text-sm font-medium">
- <Plus size={16} /> Complete Receiving
- </button>
- </div>
- </div>
+      {/* New Receiving Form */}
+      <div className={`${cardCls} p-5 space-y-4`}>
+        <h2 className="font-semibold text-gray-900 dark:text-slate-100 text-sm">Receive Vehicle Load</h2>
 
- {/* Vehicle Loads */}
- {selectedVehicle && (
- <div>
- {vehicleLoads.length === 0 ? (
- <p className="text-sm text-gray-400 py-4 text-center border rounded-lg bg-gray-50 ">No loaded LRs found for this vehicle. Load the vehicle first.</p>
- ) : (
- <div>
- {/* Select which load to receive */}
- {vehicleLoads.length > 1 && (
- <div className="mb-3">
- <label className="block text-xs font-medium text-gray-500 mb-1">Select Load Trip</label>
- <div className="flex gap-2">
- {vehicleLoads.map((load, idx) => (
- <button
- key={idx}
- onClick={() => selectLoad(load)}
- className={`px-3 py-1.5 text-xs rounded-lg border ${
- selectedLoad === load ? 'bg-indigo-50 border-indigo-400 text-indigo-700' : 'hover:bg-gray-50 :bg-gray-800 '
- }`}
- >
- {load.driver_name || 'Driver'} ({load.bookings.length} LRs)
- </button>
- ))}
- </div>
- </div>
- )}
- {(!selectedLoad && vehicleLoads.length === 1) && (
- <div className="mb-2 text-xs text-gray-500 ">
- <button onClick={() => selectLoad(vehicleLoads[0])} className="text-indigo-600 underline">Click to load trip details</button>
- </div>
- )}
+        {/* Search Load */}
+        <div className="pb-4 border-b border-gray-100 dark:border-slate-800">
+          <label className={labelCls}>Search Load Number</label>
+          <div className="flex gap-2">
+            <div className="relative flex-1">
+              <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+              <input
+                type="text"
+                placeholder="Type loading number like LD-..."
+                value={loadSearch}
+                onChange={(e) => setLoadSearch(e.target.value)}
+                onKeyDown={(e) => e.key === 'Enter' && searchLoad()}
+                className={`${inputCls} pl-9`}
+              />
+            </div>
+            <button onClick={searchLoad} disabled={searching} className={btnPrimaryCls}>
+              {searching ? 'Searching...' : 'Search'}
+            </button>
+          </div>
+        </div>
 
- {selectedLoad && (
- <div>
- {/* Driver Info */}
- <div className="bg-gray-50 rounded-lg p-3 mb-3 text-xs text-gray-600 flex gap-4 flex-wrap">
- <span><strong>Driver:</strong> {selectedLoad.driver_name || '-'}</span>
- <span><strong>Phone:</strong> {selectedLoad.driver_phone || '-'}</span>
- <span><strong>License:</strong> {selectedLoad.license_number || '-'}</span>
- <span><strong>LRs:</strong> {selectedLoad.bookings.length}</span>
- </div>
+        {/* Search Results */}
+        {searchResults.length > 0 && (
+          <div>
+            <label className={labelCls}>Search Results</label>
+            <div className="border border-gray-100 dark:border-slate-800 rounded-xl divide-y divide-gray-100 dark:divide-slate-800 overflow-hidden">
+              {searchResults.map((loadItem) => (
+                <div
+                  key={loadItem.id}
+                  className="flex items-center justify-between px-3.5 py-2.5 text-sm hover:bg-gray-50 dark:hover:bg-slate-800/60"
+                >
+                  <div className="flex flex-wrap items-center gap-2 text-xs">
+                    <span className="font-mono font-semibold text-gray-900 dark:text-slate-100">{loadItem.loading_no}</span>
+                    <span className="text-gray-300 dark:text-slate-700">|</span>
+                    <span className="text-gray-600 dark:text-slate-300">{loadItem.vehicle_reg || '-'}</span>
+                    <span className="text-gray-300 dark:text-slate-700">|</span>
+                    <span className="text-gray-600 dark:text-slate-300">{loadItem.driver_name || '-'}</span>
+                    <span className="text-gray-300 dark:text-slate-700">|</span>
+                    <span className="text-gray-500">
+                      {loadItem.loading_date ? new Date(loadItem.loading_date).toLocaleDateString('en-IN') : '-'}
+                    </span>
+                    <span className="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-300 font-medium">
+                      {loadItem.item_count} LRs
+                    </span>
+                  </div>
+                  <button
+                    onClick={() => selectSearchResult(loadItem)}
+                    className={`${btnSecondaryCls} py-1 px-3 text-xs`}
+                  >
+                    Select
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
 
- {/* LRs Table */}
- <label className="block text-xs font-medium text-gray-500 mb-2">Enter Received Nags for each LR (expected nags shown)</label>
- <div className="border rounded-lg">
- <div className="overflow-x-auto">
- <table className="w-full text-sm">
- <thead className="bg-gray-50 text-gray-500 text-xs uppercase">
- <tr>
- <th className="text-left py-2 px-3">LR #</th>
- <th className="text-left py-2 px-3">Consignor</th>
- <th className="text-left py-2 px-3">Consignee</th>
- <th className="text-right py-2 px-3">Expected Nags</th>
- <th className="text-right py-2 px-3">Received Nags</th>
- <th className="text-right py-2 px-3">Short</th>
- <th className="text-left py-2 px-3">Shortage Reason</th>
- </tr>
- </thead>
- <tbody className="divide-y">
- {selectedLoad.bookings.map((b: any) => {
- const received = bookingReceivings[b.booking_id] ?? 0;
- const short = (b.num_bags ?? 0) - received;
- return (
- <tr key={b.booking_id} className={`hover:bg-gray-50 :bg-gray-800 text-xs ${short > 0 ? 'bg-red-50 ' : ''}`}>
- <td className="py-2 px-3 font-mono font-medium">{b.booking_no}</td>
- <td className="py-2 px-3 max-w-[120px] truncate">{b.consignor_name || '-'}</td>
- <td className="py-2 px-3 max-w-[120px] truncate">{b.consignee_name || '-'}</td>
- <td className="py-2 px-3 text-right">{b.num_bags ?? '-'}</td>
- <td className="py-2 px-3 text-right">
- <input
- type="number"
- value={received}
- onChange={(e) => updateReceivedBags(b.booking_id, e.target.value)}
- className="w-20 border rounded px-2 py-1 text-xs text-right focus:ring-2 focus:ring-indigo-500 outline-none"
- min={0}
- />
- </td>
- <td className={`py-2 px-3 text-right font-semibold ${short > 0 ? 'text-red-600' : 'text-green-600'}`}>
- {short > 0 ? <span className="flex items-center justify-end gap-1"><AlertTriangle size={12} />{short}</span> : short}
- </td>
- <td className="py-2 px-3">
- {short > 0 ? (
- <input
- type="text"
- placeholder="Reason for shortage..."
- value={shortageNotes[b.booking_id] || ''}
- onChange={(e) => setShortageNotes((prev) => ({ ...prev, [b.booking_id]: e.target.value }))}
- className="w-full border rounded px-2 py-1 text-xs focus:ring-2 focus:ring-indigo-500 outline-none"
- />
- ) : '-'}
- </td>
- </tr>
- );
- })}
- </tbody>
- <tfoot className="bg-gray-50 font-semibold text-xs">
- <tr>
- <td colSpan={3} className="py-2 px-3 text-right">TOTAL:</td>
- <td className="py-2 px-3 text-right">{selectedLoad.bookings.reduce((s: number, b: any) => s + (b.num_bags ?? 0), 0)}</td>
- <td className="py-2 px-3 text-right">{Object.values(bookingReceivings).reduce((s: number, v) => s + v, 0)}</td>
- <td className="py-2 px-3 text-right">{selectedLoad.bookings.reduce((s: number, b: any) => s + ((b.num_bags ?? 0) - (bookingReceivings[b.booking_id] ?? 0)), 0)}</td>
- <td></td>
- </tr>
- </tfoot>
- </table>
- </div>
- </div>
- </div>
- )}
- </div>
- )}
- </div>
- )}
- </div>
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-3.5">
+          <div>
+            <label className={labelCls}>Vehicle *</label>
+            <select
+              value={selectedVehicle}
+              onChange={(e) => handleVehicleChange(Number(e.target.value) || '')}
+              className={selectCls}
+            >
+              <option value="">Select vehicle</option>
+              {vehicles.map((v) => (
+                <option key={v.id} value={v.id!}>
+                  {v.reg_number} ({v.type})
+                </option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label className={labelCls}>Warehouse *</label>
+            <select
+              value={selectedWarehouse}
+              onChange={(e) => setSelectedWarehouse(Number(e.target.value) || '')}
+              className={selectCls}
+            >
+              <option value="">Select warehouse</option>
+              {warehouses.map((w) => (
+                <option key={w.id} value={w.id!}>
+                  {w.code ? `${w.code} - ` : ''}
+                  {w.name}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label className={labelCls}>Receiving Date</label>
+            <input
+              type="date"
+              value={receivingDate}
+              onChange={(e) => setReceivingDate(e.target.value)}
+              className={inputCls}
+            />
+          </div>
+          <div className="flex items-end">
+            <button onClick={saveReceiving} className={`${btnPrimaryCls} w-full py-2.5`}>
+              <Plus size={16} /> Complete Receiving
+            </button>
+          </div>
+        </div>
 
-  {/* Receiving History */}
-  <div className="flex items-center gap-2 mb-3">
-  <div className="flex bg-gray-100 rounded-lg p-0.5">
-  {allowedTabs.includes('today') && (
-    <button onClick={() => setTab('today')}
-      className={`px-3 py-1.5 text-sm font-medium rounded-md transition-all ${tab === 'today' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-700'}`}>
-      Today {todayReceivings.length > 0 && <span className="ml-1 text-xs text-gray-400">({todayReceivings.length})</span>}
-    </button>
-  )}
-  {allowedTabs.includes('history') && (
-    <button onClick={() => setTab('history')}
-      className={`px-3 py-1.5 text-sm font-medium rounded-md transition-all ${tab === 'history' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-700'}`}>
-      History
-    </button>
-  )}
-  </div>
-  </div>
-  <div className="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
-  <div className="overflow-x-auto">
-  <table className="w-full text-sm">
-  <thead className="bg-gray-50 text-gray-500 text-xs uppercase">
-  <tr>
-  <th className="text-left py-3 px-4">Receiving #</th>
-  <th className="text-left py-3 px-4">Date</th>
-  <th className="text-left py-3 px-4">Vehicle</th>
-  <th className="text-left py-3 px-4">Driver</th>
-  <th className="text-left py-3 px-4">Warehouse</th>
-  <th className="text-left py-3 px-4">LRs</th>
-  <th className="text-left py-3 px-4">Status</th>
-  <th className="text-left py-3 px-4">Actions</th>
-  </tr>
-  </thead>
-  <tbody className="divide-y divide-gray-50 ">
-  {(tab === 'today' ? todayReceivings : historyReceivings).map((r) => (
- <tr key={r.id} className="hover:bg-gray-50 :bg-gray-800 ">
- <td className="py-3 px-4 font-mono text-xs font-medium">{r.receiving_no}</td>
- <td className="py-3 px-4 text-xs">{r.receiving_date ? new Date(r.receiving_date).toLocaleDateString() : '-'}</td>
- <td className="py-3 px-4 font-medium">{r.vehicle_reg || '-'}</td>
- <td className="py-3 px-4 text-xs">{r.driver_name || '-'}</td>
- <td className="py-3 px-4 text-xs">{r.warehouse_name || '-'}</td>
- <td className="py-3 px-4 text-xs">{r.item_count ?? 0}</td>
- <td className="py-3 px-4">
- <span className="bg-green-100 text-green-700 px-2 py-0.5 rounded-full text-xs font-medium">{r.status}</span>
- </td>
- <td className="py-3 px-4">
- <div className="flex gap-1">
- <button onClick={() => { api.receivings.get(r.id!).then(setDetail); }} className="p-1 hover:bg-gray-100 :bg-gray-800 rounded" title="View"><Eye size={14} className="text-gray-400 " /></button>
- <button onClick={() => { api.receivings.get(r.id!).then((d) => printReceivingSheet(d)); }} className="p-1 hover:bg-blue-50 rounded" title="Print Receiving Sheet"><Printer size={14} className="text-blue-400" /></button>
- <button onClick={() => remove(r.id!)} className="p-1 hover:bg-red-50 :bg-red-900/20 rounded" title="Delete"><Trash2 size={14} className="text-red-400" /></button>
- </div>
- </td>
- </tr>
- ))}
-  {(tab === 'today' ? todayReceivings : historyReceivings).length === 0 && <tr><td colSpan={8} className="text-center py-10 text-gray-400 ">{tab === 'today' ? 'No receivings today' : 'No receivings yet'}</td></tr>}
- </tbody>
- </table>
- </div>
- </div>
+        {/* Vehicle Loads */}
+        {selectedVehicle && (
+          <div>
+            {vehicleLoads.length === 0 ? (
+              <p className="text-xs text-gray-400 dark:text-slate-500 py-6 text-center border border-dashed border-gray-200 dark:border-slate-700 rounded-xl bg-gray-50/50 dark:bg-slate-800/30">
+                No loaded LRs found for this vehicle. Load the vehicle first.
+              </p>
+            ) : (
+              <div className="space-y-3">
+                {vehicleLoads.length > 1 && (
+                  <div>
+                    <label className={labelCls}>Select Load Trip</label>
+                    <div className="flex flex-wrap gap-2">
+                      {vehicleLoads.map((loadItem, idx) => (
+                        <button
+                          key={idx}
+                          onClick={() => selectLoad(loadItem)}
+                          className={`px-3 py-1.5 text-xs font-medium rounded-xl border transition-all ${
+                            selectedLoad === loadItem
+                              ? 'bg-indigo-50 border-indigo-400 text-indigo-700 dark:bg-indigo-950/70 dark:border-indigo-700 dark:text-indigo-300'
+                              : 'border-gray-200 dark:border-slate-700 hover:bg-gray-50 dark:hover:bg-slate-800'
+                          }`}
+                        >
+                          {loadItem.driver_name || 'Driver'} ({loadItem.bookings.length} LRs)
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
 
- {/* Detail Modal */}
- <Modal open={!!detail} onClose={() => setDetail(null)} title={`Goods Received Note: ${detail?.receiving_no || ''}`} wide>
- {detail && (
- <div className="space-y-4">
- <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm">
- <div><span className="text-gray-400 ">Vehicle:</span> <span className="font-medium">{detail.vehicle_reg}</span></div>
- <div><span className="text-gray-400 ">Driver:</span> {detail.driver_name || '-'}</div>
- <div><span className="text-gray-400 ">License:</span> {detail.license_number || '-'}</div>
- <div><span className="text-gray-400 ">Date:</span> {detail.receiving_date ? new Date(detail.receiving_date).toLocaleDateString() : '-'}</div>
- <div><span className="text-gray-400 ">Warehouse:</span> {detail.warehouse_name || '-'}</div>
- </div>
- <div className="border rounded-lg">
- <div className="overflow-x-auto">
- <table className="w-full text-sm">
- <thead className="bg-gray-50 text-gray-500 text-xs uppercase">
- <tr>
- <th className="text-left py-2 px-3">LR #</th>
- <th className="text-left py-2 px-3">Consignor</th>
- <th className="text-left py-2 px-3">Consignee</th>
- <th className="text-right py-2 px-3">Expected Nags</th>
- <th className="text-right py-2 px-3">Received Nags</th>
- <th className="text-right py-2 px-3">Short</th>
- <th className="text-left py-2 px-3">Remarks</th>
- </tr>
- </thead>
- <tbody className="divide-y">
- {(detail.bookings || []).map((b: any) => {
- const short = b.short_bags ?? 0;
- return (
- <tr key={b.id} className={`hover:bg-gray-50 :bg-gray-800 text-xs ${short > 0 ? 'bg-red-50 ' : ''}`}>
- <td className="py-2 px-3 font-mono font-medium">{b.booking_no}</td>
- <td className="py-2 px-3 max-w-[120px] truncate">{b.consignor_name || '-'}</td>
- <td className="py-2 px-3 max-w-[120px] truncate">{b.consignee_name || '-'}</td>
- <td className="py-2 px-3 text-right">{b.num_bags ?? '-'}</td>
- <td className="py-2 px-3 text-right">{b.bags_received ?? '-'}</td>
- <td className={`py-2 px-3 text-right font-semibold ${short > 0 ? 'text-red-600' : 'text-green-600'}`}>
- {short > 0 ? <span className="flex items-center justify-end gap-1"><AlertTriangle size={12} />{short}</span> : short}
- </td>
- <td className="py-2 px-3 text-xs">{b.notes || '-'}</td>
- </tr>
- );
- })}
- </tbody>
- <tfoot className="bg-gray-50 font-semibold text-xs">
- <tr>
- <td colSpan={3} className="py-2 px-3 text-right">TOTAL:</td>
- <td className="py-2 px-3 text-right">{totalBags}</td>
- <td className="py-2 px-3 text-right">{totalReceived}</td>
- <td className={`py-2 px-3 text-right ${totalShort > 0 ? 'text-red-600' : 'text-green-600'}`}>
- {totalShort > 0 ? <span className="flex items-center justify-end gap-1"><AlertTriangle size={12} />{totalShort}</span> : totalShort}
- </td>
- <td></td>
- </tr>
- </tfoot>
- </table>
- </div>
- </div>
- <div className="flex justify-center">
- <button onClick={() => printReceivingSheet(detail)} className="flex items-center gap-1.5 bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700 text-sm">
- <Printer size={16} /> Print Goods Received Note
- </button>
- </div>
- </div>
- )}
- </Modal>
- </div>
- );
+                {!selectedLoad && vehicleLoads.length === 1 && (
+                  <div className="text-xs text-gray-500">
+                    <button onClick={() => selectLoad(vehicleLoads[0])} className="text-indigo-600 dark:text-indigo-400 font-medium underline">
+                      Click to load trip details
+                    </button>
+                  </div>
+                )}
+
+                {selectedLoad && (
+                  <div className="space-y-3">
+                    <div className="bg-gray-50/80 dark:bg-slate-800/60 border border-gray-100 dark:border-slate-800 rounded-xl p-3 text-xs text-gray-600 dark:text-slate-300 flex gap-4 flex-wrap">
+                      <span>
+                        <strong>Driver:</strong> {selectedLoad.driver_name || '-'}
+                      </span>
+                      <span>
+                        <strong>Phone:</strong> {selectedLoad.driver_phone || '-'}
+                      </span>
+                      <span>
+                        <strong>License:</strong> {selectedLoad.license_number || '-'}
+                      </span>
+                      <span>
+                        <strong>LRs:</strong> {selectedLoad.bookings.length}
+                      </span>
+                    </div>
+
+                    <label className={labelCls}>Enter Received Nags for each LR (expected nags shown)</label>
+                    <div className="border border-gray-100 dark:border-slate-800 rounded-xl overflow-hidden">
+                      <div className="overflow-x-auto">
+                        <table className="w-full text-sm">
+                          <thead>
+                            <tr className={tableHeadRowCls}>
+                              <th className="text-left py-2.5 px-3 font-medium">LR #</th>
+                              <th className="text-left py-2.5 px-3 font-medium">Consignor</th>
+                              <th className="text-left py-2.5 px-3 font-medium">Consignee</th>
+                              <th className="text-right py-2.5 px-3 font-medium">Expected</th>
+                              <th className="text-right py-2.5 px-3 font-medium">Received</th>
+                              <th className="text-right py-2.5 px-3 font-medium">Short</th>
+                              <th className="text-left py-2.5 px-3 font-medium">Shortage Reason</th>
+                            </tr>
+                          </thead>
+                          <tbody className={tableBodyCls}>
+                            {selectedLoad.bookings.map((b: any) => {
+                              const received = bookingReceivings[b.booking_id] ?? 0;
+                              const short = (b.num_bags ?? 0) - received;
+                              return (
+                                <tr
+                                  key={b.booking_id}
+                                  className={`text-xs transition-colors ${
+                                    short > 0 ? 'bg-rose-50/60 dark:bg-rose-950/30' : 'hover:bg-gray-50 dark:hover:bg-slate-800/60'
+                                  }`}
+                                >
+                                  <td className="py-2.5 px-3 font-mono font-semibold">{b.booking_no}</td>
+                                  <td className="py-2.5 px-3 max-w-[120px] truncate">{b.consignor_name || '-'}</td>
+                                  <td className="py-2.5 px-3 max-w-[120px] truncate">{b.consignee_name || '-'}</td>
+                                  <td className="py-2.5 px-3 text-right tabular-nums">{b.num_bags ?? '-'}</td>
+                                  <td className="py-2.5 px-3 text-right">
+                                    <input
+                                      type="number"
+                                      value={received}
+                                      onChange={(e) => updateReceivedBags(b.booking_id, e.target.value)}
+                                      className={`${inputCls} w-20 py-1 px-2 text-xs text-right inline-block`}
+                                      min={0}
+                                    />
+                                  </td>
+                                  <td
+                                    className={`py-2.5 px-3 text-right font-semibold tabular-nums ${
+                                      short > 0 ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'
+                                    }`}
+                                  >
+                                    {short > 0 ? (
+                                      <span className="inline-flex items-center justify-end gap-1">
+                                        <AlertTriangle size={12} />
+                                        {short}
+                                      </span>
+                                    ) : (
+                                      short
+                                    )}
+                                  </td>
+                                  <td className="py-2.5 px-3">
+                                    {short > 0 ? (
+                                      <input
+                                        type="text"
+                                        placeholder="Reason for shortage..."
+                                        value={shortageNotes[b.booking_id] || ''}
+                                        onChange={(e) =>
+                                          setShortageNotes((prev) => ({ ...prev, [b.booking_id]: e.target.value }))
+                                        }
+                                        className={`${inputCls} py-1 px-2 text-xs`}
+                                      />
+                                    ) : (
+                                      '-'
+                                    )}
+                                  </td>
+                                </tr>
+                              );
+                            })}
+                          </tbody>
+                          <tfoot className="bg-gray-50/70 dark:bg-slate-800/60 font-semibold text-xs border-t border-gray-100 dark:border-slate-800">
+                            <tr>
+                              <td colSpan={3} className="py-2.5 px-3 text-right">
+                                TOTAL:
+                              </td>
+                              <td className="py-2.5 px-3 text-right tabular-nums">
+                                {selectedLoad.bookings.reduce((s: number, b: any) => s + (b.num_bags ?? 0), 0)}
+                              </td>
+                              <td className="py-2.5 px-3 text-right tabular-nums">
+                                {Object.values(bookingReceivings).reduce((s: number, v) => s + v, 0)}
+                              </td>
+                              <td className="py-2.5 px-3 text-right tabular-nums">
+                                {selectedLoad.bookings.reduce(
+                                  (s: number, b: any) => s + ((b.num_bags ?? 0) - (bookingReceivings[b.booking_id] ?? 0)),
+                                  0
+                                )}
+                              </td>
+                              <td></td>
+                            </tr>
+                          </tfoot>
+                        </table>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+
+      {/* Receiving History */}
+      <FilterTabs tabs={tabItems} active={tab} onChange={setTab} />
+
+      <div className={`${cardCls} overflow-hidden`}>
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead>
+              <tr className={tableHeadRowCls}>
+                <th className="text-left py-3 px-4 font-medium">Receiving #</th>
+                <th className="text-left py-3 px-4 font-medium">Date</th>
+                <th className="text-left py-3 px-4 font-medium">Vehicle</th>
+                <th className="text-left py-3 px-4 font-medium">Driver</th>
+                <th className="text-left py-3 px-4 font-medium">Warehouse</th>
+                <th className="text-left py-3 px-4 font-medium">LRs</th>
+                <th className="text-left py-3 px-4 font-medium">Status</th>
+                <th className="text-right py-3 px-4 font-medium">Actions</th>
+              </tr>
+            </thead>
+            <tbody className={tableBodyCls}>
+              {displayedReceivings.map((r) => (
+                <tr key={r.id} className={tableRowCls}>
+                  <td className="py-3 px-4 font-mono text-xs font-semibold text-gray-900 dark:text-slate-100">
+                    {r.receiving_no}
+                  </td>
+                  <td className="py-3 px-4 text-xs text-gray-500 dark:text-slate-400 tabular-nums">
+                    {r.receiving_date ? new Date(r.receiving_date).toLocaleDateString('en-IN') : '-'}
+                  </td>
+                  <td className="py-3 px-4 font-medium text-gray-800 dark:text-slate-200">{r.vehicle_reg || '-'}</td>
+                  <td className="py-3 px-4 text-xs text-gray-600 dark:text-slate-300">{r.driver_name || '-'}</td>
+                  <td className="py-3 px-4 text-xs text-gray-600 dark:text-slate-300">{r.warehouse_name || '-'}</td>
+                  <td className="py-3 px-4 text-xs font-semibold tabular-nums">{r.item_count ?? 0}</td>
+                  <td className="py-3 px-4">
+                    <StatusBadge status={r.status || 'Received'} variant="emerald" />
+                  </td>
+                  <td className="py-3 px-4">
+                    <div className="flex items-center justify-end gap-1">
+                      <button
+                        onClick={() => api.receivings.get(r.id!).then(setDetail)}
+                        className="p-1.5 hover:bg-gray-100 dark:hover:bg-slate-800 rounded-lg transition-colors"
+                        title="View"
+                      >
+                        <Eye size={14} className="text-gray-500 dark:text-slate-400" />
+                      </button>
+                      <button
+                        onClick={() => api.receivings.get(r.id!).then((d) => printReceivingSheet(d))}
+                        className="p-1.5 hover:bg-indigo-50 dark:hover:bg-indigo-950/60 rounded-lg transition-colors"
+                        title="Print Receiving Sheet"
+                      >
+                        <Printer size={14} className="text-indigo-500 dark:text-indigo-400" />
+                      </button>
+                      <button
+                        onClick={() => remove(r.id!)}
+                        className="p-1.5 hover:bg-rose-50 dark:hover:bg-rose-950/50 rounded-lg transition-colors"
+                        title="Delete"
+                      >
+                        <Trash2 size={14} className="text-rose-500" />
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+              {displayedReceivings.length === 0 && (
+                <tr>
+                  <td colSpan={8} className="text-center py-12 text-xs text-gray-400 dark:text-slate-500">
+                    {tab === 'today' ? 'No receivings today' : 'No receivings yet'}
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {/* Detail Modal */}
+      <Modal open={!!detail} onClose={() => setDetail(null)} title={`Goods Received Note: ${detail?.receiving_no || ''}`} wide>
+        {detail && (
+          <div className="space-y-4">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs bg-gray-50/70 dark:bg-slate-800/50 p-3.5 rounded-xl border border-gray-100 dark:border-slate-800">
+              <div>
+                <span className="text-gray-400">Vehicle:</span>{' '}
+                <span className="font-semibold text-gray-900 dark:text-slate-100">{detail.vehicle_reg}</span>
+              </div>
+              <div>
+                <span className="text-gray-400">Driver:</span> <span className="font-medium">{detail.driver_name || '-'}</span>
+              </div>
+              <div>
+                <span className="text-gray-400">License:</span> <span className="font-medium">{detail.license_number || '-'}</span>
+              </div>
+              <div>
+                <span className="text-gray-400">Date:</span>{' '}
+                <span className="font-medium">
+                  {detail.receiving_date ? new Date(detail.receiving_date).toLocaleDateString('en-IN') : '-'}
+                </span>
+              </div>
+              <div className="col-span-2 md:col-span-4">
+                <span className="text-gray-400">Warehouse:</span> <span className="font-medium">{detail.warehouse_name || '-'}</span>
+              </div>
+            </div>
+
+            <div className="border border-gray-100 dark:border-slate-800 rounded-xl overflow-hidden">
+              <div className="overflow-x-auto">
+                <table className="w-full text-sm">
+                  <thead>
+                    <tr className={tableHeadRowCls}>
+                      <th className="text-left py-2.5 px-3 font-medium">LR #</th>
+                      <th className="text-left py-2.5 px-3 font-medium">Consignor</th>
+                      <th className="text-left py-2.5 px-3 font-medium">Consignee</th>
+                      <th className="text-right py-2.5 px-3 font-medium">Expected</th>
+                      <th className="text-right py-2.5 px-3 font-medium">Received</th>
+                      <th className="text-right py-2.5 px-3 font-medium">Short</th>
+                      <th className="text-left py-2.5 px-3 font-medium">Remarks</th>
+                    </tr>
+                  </thead>
+                  <tbody className={tableBodyCls}>
+                    {(detail.bookings || []).map((b: any) => {
+                      const short = b.short_bags ?? 0;
+                      return (
+                        <tr
+                          key={b.id}
+                          className={`text-xs transition-colors ${
+                            short > 0 ? 'bg-rose-50/60 dark:bg-rose-950/30' : 'hover:bg-gray-50 dark:hover:bg-slate-800/60'
+                          }`}
+                        >
+                          <td className="py-2.5 px-3 font-mono font-semibold">{b.booking_no}</td>
+                          <td className="py-2.5 px-3 max-w-[120px] truncate">{b.consignor_name || '-'}</td>
+                          <td className="py-2.5 px-3 max-w-[120px] truncate">{b.consignee_name || '-'}</td>
+                          <td className="py-2.5 px-3 text-right tabular-nums">{b.num_bags ?? '-'}</td>
+                          <td className="py-2.5 px-3 text-right tabular-nums">{b.bags_received ?? '-'}</td>
+                          <td
+                            className={`py-2.5 px-3 text-right font-semibold tabular-nums ${
+                              short > 0 ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'
+                            }`}
+                          >
+                            {short > 0 ? (
+                              <span className="inline-flex items-center justify-end gap-1">
+                                <AlertTriangle size={12} />
+                                {short}
+                              </span>
+                            ) : (
+                              short
+                            )}
+                          </td>
+                          <td className="py-2.5 px-3 text-xs">{b.notes || '-'}</td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                  <tfoot className="bg-gray-50/70 dark:bg-slate-800/60 font-semibold text-xs border-t border-gray-100 dark:border-slate-800">
+                    <tr>
+                      <td colSpan={3} className="py-2.5 px-3 text-right">
+                        TOTAL:
+                      </td>
+                      <td className="py-2.5 px-3 text-right tabular-nums">{totalBags}</td>
+                      <td className="py-2.5 px-3 text-right tabular-nums">{totalReceived}</td>
+                      <td
+                        className={`py-2.5 px-3 text-right tabular-nums ${
+                          totalShort > 0 ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'
+                        }`}
+                      >
+                        {totalShort > 0 ? (
+                          <span className="inline-flex items-center justify-end gap-1">
+                            <AlertTriangle size={12} />
+                            {totalShort}
+                          </span>
+                        ) : (
+                          totalShort
+                        )}
+                      </td>
+                      <td></td>
+                    </tr>
+                  </tfoot>
+                </table>
+              </div>
+            </div>
+            <div className="flex justify-center pt-1">
+              <button onClick={() => printReceivingSheet(detail)} className={btnPrimaryCls}>
+                <Printer size={15} /> Print Goods Received Note
+              </button>
+            </div>
+          </div>
+        )}
+      </Modal>
+    </div>
+  );
 }
