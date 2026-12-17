@@ -1,7 +1,7 @@
 import { Router, Request, Response } from 'express';
 import bcrypt from 'bcryptjs';
 import db from '../database.js';
-import { generateToken, authenticate, requireSuperAdmin } from '../middleware/auth.js';
+import { generateToken, generateTempToken, authenticate, requireSuperAdmin } from '../middleware/auth.js';
 
 const router = Router();
 
@@ -35,6 +35,18 @@ router.post('/login', (req: Request, res: Response) => {
       allowedModules = obj;
     }
   }
+
+  // 2FA: if user has 2FA enabled, issue a short-lived temp token and require OTP
+  const row = db.prepare('SELECT totp_enabled FROM users WHERE id = ?').get(user.id) as any;
+  if (row?.totp_enabled) {
+    const tempToken = generateTempToken({ id: user.id, username: user.username });
+    return res.json({
+      two_factor_required: true,
+      temp_token: tempToken,
+      user: { id: user.id, username: user.username, role: user.role },
+    });
+  }
+
   const token = generateToken({
     id: user.id,
     username: user.username,

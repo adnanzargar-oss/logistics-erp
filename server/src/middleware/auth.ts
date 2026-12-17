@@ -7,6 +7,11 @@ export function generateToken(payload: { id: number; username: string; role: str
   return jwt.sign(payload, JWT_SECRET, { expiresIn: '7d' });
 }
 
+/** Short-lived token (5 min) for pending 2FA login stage */
+export function generateTempToken(payload: { id: number; username: string }): string {
+  return jwt.sign({ ...payload, stage: '2fa_pending' }, JWT_SECRET, { expiresIn: '5m' });
+}
+
 export function authenticate(req: Request, res: Response, next: NextFunction): void {
   const header = req.headers.authorization;
   if (!header?.startsWith('Bearer ')) {
@@ -17,6 +22,7 @@ export function authenticate(req: Request, res: Response, next: NextFunction): v
     const token = header.slice(7);
     const decoded = jwt.verify(token, JWT_SECRET) as any;
     (req as any).user = decoded;
+    (req as any).isTempAuth = decoded.stage === '2fa_pending';
     next();
   } catch {
     res.status(401).json({ error: 'Invalid token' });

@@ -147,4 +147,21 @@ export const api = {
     sendInvoice: (id: number) => request<any>(`/whatsapp/send-invoice/${id}`, { method: 'POST' }),
     sendDelivery: (id: number) => request<any>(`/whatsapp/send-delivery/${id}`, { method: 'POST' }),
   },
+  twoFactor: {
+    status: () => request<any>('/auth/2fa/status'),
+    enroll: () => request<any>('/auth/2fa/enroll', { method: 'POST' }),
+    enable: (token: string) => request<any>('/auth/2fa/enable', {
+      method: 'POST',
+      body: JSON.stringify({ token }),
+    }),
+    disable: (password: string) => request<any>('/auth/2fa/disable', {
+      method: 'POST',
+      body: JSON.stringify({ password }),
+    }),
+    login: (tempToken: string, otp?: string, backupCode?: string) => request<any>('/auth/2fa/login', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${tempToken}` },
+      body: JSON.stringify({ ...(otp ? { token: otp } : {}), ...(backupCode ? { backupCode } : {}) }),
+    }),
+  },
 };

@@ -409,9 +409,21 @@ db.exec(`
     password TEXT NOT NULL,
     role TEXT NOT NULL DEFAULT 'user',
     allowed_modules TEXT DEFAULT '[]',
-    created_at TEXT DEFAULT (datetime('now'))
+    created_at TEXT DEFAULT (datetime('now')),
+    totp_secret TEXT,
+    totp_enabled INTEGER DEFAULT 0,
+    backup_codes TEXT
   );
 `);
+
+// Migration: add 2FA columns to existing users table
+try {
+  const cols = db.prepare("PRAGMA table_info(users)").all() as any[];
+  const colNames = cols.map((c) => c.name);
+  if (!colNames.includes('totp_secret')) db.exec('ALTER TABLE users ADD COLUMN totp_secret TEXT');
+  if (!colNames.includes('totp_enabled')) db.exec('ALTER TABLE users ADD COLUMN totp_enabled INTEGER DEFAULT 0');
+  if (!colNames.includes('backup_codes')) db.exec('ALTER TABLE users ADD COLUMN backup_codes TEXT');
+} catch {}
 
 export function nextCustomerNo(): string {
   const year = new Date().getFullYear();

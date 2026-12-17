@@ -24,6 +24,7 @@ import {
   dataioRouter,
   lrrSearchRouter,
   whatsappRouter,
+  twoFactorRouter,
 } from './routes/index.js';
 
 const app = express();
@@ -34,6 +35,7 @@ app.use(express.json({ limit: '50mb' }));
 
 // Public routes (no auth required)
 app.use('/api/auth', authRouter);
+app.use('/api/auth', twoFactorRouter);
 app.use('/api/track', trackingRouter);
 app.get('/api/health', (_req, res) => {
   res.json({ status: 'ok' });
