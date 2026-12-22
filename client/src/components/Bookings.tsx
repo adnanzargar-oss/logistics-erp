@@ -490,7 +490,8 @@ export default function Bookings({ tabs, actions }: { tabs?: string[] | null; ac
                       )}
                       <button
                         onClick={async () => {
-                          const bankInfo = await api.companySettings.get().catch(() => ({}));
+                          const settings = await api.companySettings.get().catch(() => ({}));
+                          const bankInfo = api.companySettings.mapToBankInfo(settings);
                           printLRR(b, bankInfo);
                         }}
                         className="p-1.5 hover:bg-indigo-50 dark:hover:bg-indigo-950/60 rounded-lg transition-colors"
@@ -1090,14 +1091,16 @@ function LRRDetailView({ booking }: { booking: Booking }) {
 
       <div className="flex justify-center gap-3 pt-3 border-t border-gray-100 dark:border-slate-800">
         <button onClick={async () => {
-          const bankInfo = await api.companySettings.get().catch(() => ({}));
+          const settings = await api.companySettings.get().catch(() => ({}));
+          const bankInfo = api.companySettings.mapToBankInfo(settings);
           printLRR(booking, bankInfo);
         }} className={btnPrimaryCls}>
           <Printer size={15} /> Print LRR
         </button>
         <button
           onClick={async () => {
-            const bankInfo = await api.companySettings.get().catch(() => ({}));
+            const settings = await api.companySettings.get().catch(() => ({}));
+            const bankInfo = api.companySettings.mapToBankInfo(settings);
             printInvoice(booking, bankInfo);
           }}
           className="btn-press inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold shadow-sm shadow-emerald-600/20"

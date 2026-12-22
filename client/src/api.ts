@@ -170,5 +170,12 @@ export const api = {
       method: 'PUT',
       body: JSON.stringify(data),
     }),
+    /** Map company_settings DB keys to bank info format used by print templates */
+    mapToBankInfo: (settings: Record<string, string> | null | undefined): { accountName: string; accountNumber: string; ifscCode: string; branch: string } => ({
+      accountName: settings?.bank_account_name || 'Planet Transport Pvt Ltd.',
+      accountNumber: settings?.bank_account_number || '12345678901',
+      ifscCode: settings?.bank_ifsc_code || 'SBIN0012345',
+      branch: settings?.bank_branch || 'Tengpora, Srinagar',
+    }),
   },
 };
