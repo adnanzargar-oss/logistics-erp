@@ -6,6 +6,13 @@ const COMPANY = {
  phone: '9419428505, 9906661400',
 };
 
+const DEFAULT_BANK_INFO = {
+ accountName: 'Planet Transport Pvt Ltd.',
+ accountNumber: '12345678901',
+ ifscCode: 'SBIN0012345',
+ branch: 'Tengpora, Srinagar',
+};
+
 function numToWords(n: number): string {
  if (!n || n === 0) return 'Zero';
  const ones = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen'];
@@ -21,7 +28,7 @@ function numToWords(n: number): string {
  return convert(Math.round(n));
 }
 
-function invoiceHTML(inv: Invoice): string {
+function invoiceHTML(inv: Invoice, bankInfo: Partial<{ accountName: string; accountNumber: string; ifscCode: string; branch: string }> = DEFAULT_BANK_INFO): string {
  const balance = (inv.total_amount || 0) - (inv.paid_amount || 0);
  return `<!DOCTYPE html>
 <html>
@@ -151,10 +158,10 @@ function invoiceHTML(inv: Invoice): string {
  <!-- Bank Information -->
  <div class="bank-info">
  <div class="bank-title">BANK INFORMATION</div>
- <div class="bank-row"><span class="bank-label">Account Name</span><span class="bank-val">Planet Transport Pvt Ltd.</span></div>
- <div class="bank-row"><span class="bank-label">Account Number</span><span class="bank-val">12345678901</span></div>
- <div class="bank-row"><span class="bank-label">IFSC Code</span><span class="bank-val">SBIN0012345</span></div>
- <div class="bank-row"><span class="bank-label">Branch</span><span class="bank-val">Tengpora, Srinagar</span></div>
+ <div class="bank-row"><span class="bank-label">Account Name</span><span class="bank-val">${bankInfo.accountName || DEFAULT_BANK_INFO.accountName}</span></div>
+ <div class="bank-row"><span class="bank-label">Account Number</span><span class="bank-val">${bankInfo.accountNumber || DEFAULT_BANK_INFO.accountNumber}</span></div>
+ <div class="bank-row"><span class="bank-label">IFSC Code</span><span class="bank-val">${bankInfo.ifscCode || DEFAULT_BANK_INFO.ifscCode}</span></div>
+ <div class="bank-row"><span class="bank-label">Branch</span><span class="bank-val">${bankInfo.branch || DEFAULT_BANK_INFO.branch}</span></div>
  </div>
 
  <!-- Terms -->
@@ -172,10 +179,10 @@ function invoiceHTML(inv: Invoice): string {
 </body></html>`;
 }
 
-export function printCustomerInvoice(invoice: Invoice) {
+export function printCustomerInvoice(invoice: Invoice, bankInfo?: Partial<{ accountName: string; accountNumber: string; ifscCode: string; branch: string }>) {
  const win = window.open('', '_blank');
  if (!win) { alert('Please allow popups for printing.'); return; }
- win.document.write(invoiceHTML(invoice));
+ win.document.write(invoiceHTML(invoice, bankInfo));
  win.document.close();
  win.focus();
  setTimeout(() => win.print(), 500);

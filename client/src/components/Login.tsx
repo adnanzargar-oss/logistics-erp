@@ -134,7 +134,7 @@ export default function Login() {
                     onChange={(e) => setOtp(e.target.value.replace(/\D/g, '').slice(0, 6))}
                     className={inputCls}
                     placeholder="6-digit code"
-                    maxLength="6"
+                    maxLength={6}
                     autoComplete="off"
                     style={{ textTransform: 'none' }}
                   />
@@ -144,7 +144,7 @@ export default function Login() {
                     onChange={(e) => setBackupCode(e.target.value.replace(/\W/g, '').toUpperCase().slice(0, 8))}
                     className={inputCls}
                     placeholder="Backup code"
-                    maxLength="8"
+                    maxLength={8}
                     autoComplete="off"
                     style={{ textTransform: 'none' }}
                   />

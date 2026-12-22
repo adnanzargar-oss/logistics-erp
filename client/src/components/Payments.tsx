@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { api } from '../api';
 import { Payment, Customer, Invoice } from '../types';
-import { Plus, Trash2, Banknote, Printer } from 'lucide-react';
+import { Plus, Trash2, Banknote, Printer, Save, Banknote as BankIcon } from 'lucide-react';
 import Modal from './Modal';
 import { printPaymentReceipt } from './PrintPaymentReceipt';
 
@@ -10,17 +10,41 @@ export default function Payments() {
  const [customers, setCustomers] = useState<Customer[]>([]);
  const [allInvoices, setAllInvoices] = useState<Invoice[]>([]);
  const [modal, setModal] = useState(false);
+ const [bankModal, setBankModal] = useState(false);
+ const [bankInfo, setBankInfo] = useState<{
+   bank_account_name: string;
+   bank_account_number: string;
+   bank_ifsc_code: string;
+   bank_branch: string;
+ }>({
+   bank_account_name: '',
+   bank_account_number: '',
+   bank_ifsc_code: '',
+   bank_branch: '',
+ });
+ const [bankSaving, setBankSaving] = useState(false);
  const [form, setForm] = useState<Payment>({
  payment_no: '', payment_type: 'Received', party_type: 'Customer', party_id: undefined,
  party_name: '', invoice_id: undefined, amount: 0,
  payment_date: new Date().toISOString().slice(0, 10), payment_mode: 'Cash', reference_no: '', notes: '',
  });
 
- const load = () => Promise.all([
+ const load = async () => {
+ await Promise.all([
  api.payments.list().then(setPayments),
  api.customers.list().then(setCustomers),
  api.invoices.list().then(setAllInvoices),
  ]);
+ try {
+ const settings = await api.companySettings.get();
+ setBankInfo({
+ bank_account_name: settings.bank_account_name || '',
+ bank_account_number: settings.bank_account_number || '',
+ bank_ifsc_code: settings.bank_ifsc_code || '',
+ bank_branch: settings.bank_branch || '',
+ });
+ } catch {}
+ };
 
  useEffect(() => { load(); }, []);
 
@@ -32,6 +56,19 @@ export default function Payments() {
 
  const remove = async (id: number) => {
  if (confirm('Delete this payment?')) { await api.payments.delete(id); load(); }
+ };
+
+ const saveBankInfo = async () => {
+ setBankSaving(true);
+ try {
+ await api.companySettings.update(bankInfo);
+ setBankModal(false);
+ alert('Bank information saved successfully');
+ } catch (err: any) {
+ alert(err.message || 'Failed to save bank information');
+ } finally {
+ setBankSaving(false);
+ }
  };
 
  const getInvoice = (payment: any): Invoice | undefined =>
@@ -49,6 +86,9 @@ export default function Payments() {
  <button onClick={() => { setForm({ payment_no: '', payment_type: 'Received', party_type: 'Customer', party_id: undefined, party_name: '', invoice_id: undefined, amount: 0, payment_date: new Date().toISOString().slice(0, 10), payment_mode: 'Cash', reference_no: '', notes: '' }); setModal(true); }}
  className="flex items-center gap-1.5 bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700 text-sm font-medium">
  <Plus size={16} /> Record Payment
+ </button>
+ <button onClick={() => setBankModal(true)} className="flex items-center gap-1.5 bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700 text-sm font-medium">
+ <Save size={16} /> Bank Information
  </button>
  </div>
 
@@ -141,6 +181,33 @@ export default function Payments() {
  <div className="flex justify-end gap-3 mt-6">
  <button onClick={() => setModal(false)} className="px-4 py-2 text-sm text-gray-600 hover:bg-gray-50 :bg-gray-800 rounded-lg">Cancel</button>
  <button onClick={save} className="px-4 py-2 text-sm bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 font-medium">Save</button>
+ </div>
+ </Modal>
+
+ <Modal open={bankModal} onClose={() => setBankModal(false)} title="Bank Information">
+ <div className="grid grid-cols-2 gap-3">
+ <div className="col-span-2">
+ <label className="block text-xs font-medium text-gray-500 mb-1">Account Name</label>
+ <input value={bankInfo.bank_account_name} onChange={(e) => setBankInfo({ ...bankInfo, bank_account_name: e.target.value })} className="w-full border rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="Account Name" />
+ </div>
+ <div className="col-span-2">
+ <label className="block text-xs font-medium text-gray-500 mb-1">Account Number</label>
+ <input value={bankInfo.bank_account_number} onChange={(e) => setBankInfo({ ...bankInfo, bank_account_number: e.target.value })} className="w-full border rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="Account Number" />
+ </div>
+ <div className="col-span-2">
+ <label className="block text-xs font-medium text-gray-500 mb-1">IFSC Code</label>
+ <input value={bankInfo.bank_ifsc_code} onChange={(e) => setBankInfo({ ...bankInfo, bank_ifsc_code: e.target.value })} className="w-full border rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="IFSC Code" />
+ </div>
+ <div className="col-span-2">
+ <label className="block text-xs font-medium text-gray-500 mb-1">Branch</label>
+ <input value={bankInfo.bank_branch} onChange={(e) => setBankInfo({ ...bankInfo, bank_branch: e.target.value })} className="w-full border rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="Branch" />
+ </div>
+ </div>
+ <div className="flex justify-end gap-3 mt-6">
+ <button onClick={() => setBankModal(false)} className="px-4 py-2 text-sm text-gray-600 hover:bg-gray-50 rounded-lg">Cancel</button>
+ <button onClick={saveBankInfo} disabled={bankSaving} className={`px-4 py-2 text-sm bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 font-medium ${bankSaving ? 'opacity-50' : ''}`}>
+ {bankSaving ? 'Saving...' : 'Save Bank Info'}
+ </button>
  </div>
  </Modal>
  </div>

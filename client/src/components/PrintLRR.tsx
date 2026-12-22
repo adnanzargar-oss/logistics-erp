@@ -8,6 +8,13 @@ const COMPANY = {
  phone: '9419428505, 9906661400',
 };
 
+const DEFAULT_BANK_INFO = {
+ accountName: 'Planet Transport Pvt Ltd.',
+ accountNumber: '12345678901',
+ ifscCode: 'SBIN0012345',
+ branch: 'Tengpora, Srinagar',
+};
+
 const COPY_LABELS = ['Customer Copy', 'Driver Copy', 'Office Copy'];
 
 function numToWords(n: number): string {
@@ -31,7 +38,7 @@ function generateBarcodeSVG(value: string): string {
  return svg.outerHTML;
 }
 
-function LRRPrintHTML(booking: Booking, copyLabel: string, barcodeSvg: string): string {
+function LRRPrintHTML(booking: Booking, copyLabel: string, barcodeSvg: string, bankInfo: Partial<{ accountName: string; accountNumber: string; ifscCode: string; branch: string }> = DEFAULT_BANK_INFO): string {
  const badgeColor: Record<string, string> = {
  'Customer Copy': '#dc2626',
  'Driver Copy': '#2563eb',
@@ -177,10 +184,10 @@ function LRRPrintHTML(booking: Booking, copyLabel: string, barcodeSvg: string): 
  <!-- Bank Information -->
  <div class="bank-info">
  <div class="bank-title">BANK INFORMATION</div>
- <div class="bank-row"><span class="bank-label">Account Name</span><span class="bank-val">Planet Transport Pvt Ltd.</span></div>
- <div class="bank-row"><span class="bank-label">Account Number</span><span class="bank-val">12345678901</span></div>
- <div class="bank-row"><span class="bank-label">IFSC Code</span><span class="bank-val">SBIN0012345</span></div>
- <div class="bank-row"><span class="bank-label">Branch</span><span class="bank-val">Tengpora, Srinagar</span></div>
+ <div class="bank-row"><span class="bank-label">Account Name</span><span class="bank-val">${bankInfo.accountName || DEFAULT_BANK_INFO.accountName}</span></div>
+ <div class="bank-row"><span class="bank-label">Account Number</span><span class="bank-val">${bankInfo.accountNumber || DEFAULT_BANK_INFO.accountNumber}</span></div>
+ <div class="bank-row"><span class="bank-label">IFSC Code</span><span class="bank-val">${bankInfo.ifscCode || DEFAULT_BANK_INFO.ifscCode}</span></div>
+ <div class="bank-row"><span class="bank-label">Branch</span><span class="bank-val">${bankInfo.branch || DEFAULT_BANK_INFO.branch}</span></div>
  </div>
 
  <!-- Terms -->
@@ -206,10 +213,10 @@ function LRRPrintHTML(booking: Booking, copyLabel: string, barcodeSvg: string): 
  `;
 }
 
-function fullPrintHTML(booking: Booking, barcodeSvg: string): string {
+function fullPrintHTML(booking: Booking, barcodeSvg: string, bankInfo: Partial<{ accountName: string; accountNumber: string; ifscCode: string; branch: string }> = DEFAULT_BANK_INFO): string {
  const copies = COPY_LABELS.map((label, i) => {
  const pgBreak = i < COPY_LABELS.length - 1 ? 'page-break-after: always;' : '';
- return `<div style="${pgBreak}">${LRRPrintHTML(booking, label, barcodeSvg)}</div>`;
+ return `<div style="${pgBreak}">${LRRPrintHTML(booking, label, barcodeSvg, bankInfo)}</div>`;
  }).join('');
 
  return `<!DOCTYPE html>
@@ -300,11 +307,11 @@ ${copies}
 </html>`;
 }
 
-export function printLRR(booking: Booking) {
+export function printLRR(booking: Booking, bankInfo?: Partial<{ accountName: string; accountNumber: string; ifscCode: string; branch: string }>) {
  const win = window.open('', '_blank');
  if (!win) { alert('Please allow popups for printing.'); return; }
  const barcodeSvg = generateBarcodeSVG(booking.booking_no);
- win.document.write(fullPrintHTML(booking, barcodeSvg));
+ win.document.write(fullPrintHTML(booking, barcodeSvg, bankInfo));
  win.document.close();
  win.focus();
  setTimeout(() => win.print(), 500);

@@ -25,6 +25,7 @@ import {
   lrrSearchRouter,
   whatsappRouter,
   twoFactorRouter,
+  companySettingsRouter,
 } from './routes/index.js';
 
 const app = express();
@@ -65,6 +66,7 @@ app.use('/api/delivery-persons', deliveryPersonsRouter);
 app.use('/api/dataio', dataioRouter);
 app.use('/api/lrr-search', lrrSearchRouter);
 app.use('/api/whatsapp', whatsappRouter);
+app.use('/api/company-settings', companySettingsRouter);
 
 app.get('/api/search', (req, res) => {
   const q = (req.query.q as string || '').trim();

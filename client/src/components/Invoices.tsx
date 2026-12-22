@@ -156,7 +156,10 @@ export default function Invoices() {
  >
  {detail.status === 'Paid' ? 'Mark Unpaid' : 'Mark Paid'}
  </button>
- <button onClick={() => printCustomerInvoice(detail)} className="flex items-center gap-1.5 bg-green-600 text-white px-3 py-1.5 rounded-lg hover:bg-green-700 text-xs">
+ <button onClick={async () => {
+ const bankInfo = await api.companySettings.get().catch(() => ({}));
+ printCustomerInvoice(detail, bankInfo);
+ }} className="flex items-center gap-1.5 bg-green-600 text-white px-3 py-1.5 rounded-lg hover:bg-green-700 text-xs">
  <Printer size={14} /> Print
  </button>
  <button onClick={async () => {

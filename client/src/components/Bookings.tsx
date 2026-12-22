@@ -489,7 +489,10 @@ export default function Bookings({ tabs, actions }: { tabs?: string[] | null; ac
                         </button>
                       )}
                       <button
-                        onClick={() => printLRR(b)}
+                        onClick={async () => {
+                          const bankInfo = await api.companySettings.get().catch(() => ({}));
+                          printLRR(b, bankInfo);
+                        }}
                         className="p-1.5 hover:bg-indigo-50 dark:hover:bg-indigo-950/60 rounded-lg transition-colors"
                         title="Print"
                       >
@@ -1086,11 +1089,17 @@ function LRRDetailView({ booking }: { booking: Booking }) {
       </div>
 
       <div className="flex justify-center gap-3 pt-3 border-t border-gray-100 dark:border-slate-800">
-        <button onClick={() => printLRR(booking)} className={btnPrimaryCls}>
+        <button onClick={async () => {
+          const bankInfo = await api.companySettings.get().catch(() => ({}));
+          printLRR(booking, bankInfo);
+        }} className={btnPrimaryCls}>
           <Printer size={15} /> Print LRR
         </button>
         <button
-          onClick={() => printInvoice(booking)}
+          onClick={async () => {
+            const bankInfo = await api.companySettings.get().catch(() => ({}));
+            printInvoice(booking, bankInfo);
+          }}
           className="btn-press inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold shadow-sm shadow-emerald-600/20"
         >
           <Printer size={15} /> Print Invoice

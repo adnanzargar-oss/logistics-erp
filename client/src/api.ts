@@ -164,4 +164,11 @@ export const api = {
       body: JSON.stringify({ ...(otp ? { token: otp } : {}), ...(backupCode ? { backupCode } : {}) }),
     }),
   },
+  companySettings: {
+    get: () => request<any>('/company-settings'),
+    update: (data: Record<string, string>) => request<any>('/company-settings', {
+      method: 'PUT',
+      body: JSON.stringify(data),
+    }),
+  },
 };

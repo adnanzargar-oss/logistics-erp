@@ -7,6 +7,13 @@ const COMPANY = {
  phone: '9419428505, 9906661400',
 };
 
+const DEFAULT_BANK_INFO = {
+ accountName: 'Planet Transport Pvt Ltd.',
+ accountNumber: '12345678901',
+ ifscCode: 'SBIN0012345',
+ branch: 'Tengpora, Srinagar',
+};
+
 const badgePaidColor = '#16a34a';
 const badgeUnpaidColor = '#dc2626';
 
@@ -25,7 +32,7 @@ function numToWords(n: number): string {
  return convert(Math.round(n));
 }
 
-export function invoiceHTML(booking: Booking): string {
+export function invoiceHTML(booking: Booking, bankInfo: Partial<{ accountName: string; accountNumber: string; ifscCode: string; branch: string }> = DEFAULT_BANK_INFO): string {
  return `<!DOCTYPE html>
 <html>
 <head>
@@ -195,10 +202,10 @@ export function invoiceHTML(booking: Booking): string {
  <div class="bank-info">
  <div class="bank-title">Bank Information</div>
  <div class="bank-grid">
- <div><strong>Account Name:</strong> Planet Transport Pvt Ltd.</div>
- <div><strong>Account No:</strong> 12345678901</div>
- <div><strong>IFSC Code:</strong> SBIN0012345</div>
- <div><strong>Branch:</strong> Tengpora, Srinagar</div>
+ <div><strong>Account Name:</strong> ${bankInfo.accountName || DEFAULT_BANK_INFO.accountName}</div>
+ <div><strong>Account No:</strong> ${bankInfo.accountNumber || DEFAULT_BANK_INFO.accountNumber}</div>
+ <div><strong>IFSC Code:</strong> ${bankInfo.ifscCode || DEFAULT_BANK_INFO.ifscCode}</div>
+ <div><strong>Branch:</strong> ${bankInfo.branch || DEFAULT_BANK_INFO.branch}</div>
  </div>
  </div>
 
@@ -207,10 +214,10 @@ export function invoiceHTML(booking: Booking): string {
 </body></html>`;
 }
 
-export function printInvoice(booking: Booking) {
+export function printInvoice(booking: Booking, bankInfo?: Partial<{ accountName: string; accountNumber: string; ifscCode: string; branch: string }>) {
  const win = window.open('', '_blank');
  if (!win) { alert('Please allow popups for printing.'); return; }
- win.document.write(invoiceHTML(booking));
+ win.document.write(invoiceHTML(booking, bankInfo));
  win.document.close();
  win.focus();
  setTimeout(() => win.print(), 500);

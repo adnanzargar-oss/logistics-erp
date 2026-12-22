@@ -463,4 +463,24 @@ try {
   }
 } catch {}
 
+// Company settings table (bank info, company details, etc.)
+db.exec(`
+  CREATE TABLE IF NOT EXISTS company_settings (
+    key TEXT PRIMARY KEY,
+    value TEXT NOT NULL,
+    updated_at TEXT DEFAULT (datetime('now'))
+  );
+`);
+
+// Insert default bank settings if not present
+const defaultSettings: Record<string, string> = {
+  bank_account_name: 'Planet Transport Pvt Ltd.',
+  bank_account_number: '12345678901',
+  bank_ifsc_code: 'SBIN0012345',
+  bank_branch: 'Tengpora, Srinagar',
+};
+for (const [key, value] of Object.entries(defaultSettings)) {
+  db.prepare('INSERT OR IGNORE INTO company_settings (key, value) VALUES (?, ?)').run(key, value);
+}
+
 export default db;
