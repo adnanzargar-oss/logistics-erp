@@ -889,8 +889,9 @@ export default function Bookings({ tabs, actions }: { tabs?: string[] | null; ac
               <label className={labelCls}>E-Way Bill No</label>
               <input
                 value={form.eway_bill_no || ''}
-                onChange={(e) => updateField('eway_bill_no', e.target.value)}
+                onChange={(e) => updateField('eway_bill_no', e.target.value.toUpperCase())}
                 className={`${inputCls} py-1.5 text-xs`}
+                style={{ textTransform: 'uppercase' }}
               />
             </div>
             <div>
