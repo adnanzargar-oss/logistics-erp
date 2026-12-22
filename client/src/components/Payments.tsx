@@ -196,7 +196,7 @@ export default function Payments() {
  </div>
  <div className="col-span-2">
  <label className="block text-xs font-medium text-gray-500 mb-1">IFSC Code</label>
- <input value={bankInfo.bank_ifsc_code} onChange={(e) => setBankInfo({ ...bankInfo, bank_ifsc_code: e.target.value })} className="w-full border rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="IFSC Code" />
+ <input value={bankInfo.bank_ifsc_code} onChange={(e) => setBankInfo({ ...bankInfo, bank_ifsc_code: e.target.value.toUpperCase() })} className="w-full border rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="IFSC Code" style={{ textTransform: 'uppercase' }} />
  </div>
  <div className="col-span-2">
  <label className="block text-xs font-medium text-gray-500 mb-1">Branch</label>
