@@ -26,6 +26,7 @@ const menuItems = [
   { id: 'expenses', label: 'Expenses', icon: Receipt },
   { id: 'reports', label: 'Reports', icon: BarChart3 },
   { id: 'lr-search', label: 'LR Search', icon: Search },
+  { id: 'quotations', label: 'Quotations', icon: FileText },
 ];
 
 export default function Sidebar({

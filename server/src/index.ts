@@ -26,6 +26,7 @@ import {
   whatsappRouter,
   twoFactorRouter,
   companySettingsRouter,
+  quotationsRouter,
 } from './routes/index.js';
 
 const app = express();
@@ -67,6 +68,7 @@ app.use('/api/dataio', dataioRouter);
 app.use('/api/lrr-search', lrrSearchRouter);
 app.use('/api/whatsapp', whatsappRouter);
 app.use('/api/company-settings', companySettingsRouter);
+app.use('/api/quotations', quotationsRouter);
 
 app.get('/api/search', (req, res) => {
   const q = (req.query.q as string || '').trim();

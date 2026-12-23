@@ -483,4 +483,51 @@ for (const [key, value] of Object.entries(defaultSettings)) {
   db.prepare('INSERT OR IGNORE INTO company_settings (key, value) VALUES (?, ?)').run(key, value);
 }
 
+// Quotations table
+db.exec(`
+  CREATE TABLE IF NOT EXISTS quotations (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    quotation_no TEXT UNIQUE NOT NULL,
+    customer_id INTEGER REFERENCES customers(id),
+    customer_name TEXT NOT NULL,
+    customer_company TEXT,
+    customer_address TEXT,
+    customer_phone TEXT,
+    customer_gstin TEXT,
+    quotation_date TEXT NOT NULL,
+    valid_until TEXT,
+    from_location TEXT,
+    to_location TEXT,
+    material TEXT,
+    num_bags INTEGER,
+    type_of_packing TEXT,
+    said_to_contain TEXT,
+    weight_kg REAL,
+    rate_type TEXT DEFAULT 'Fixed',
+    rate_amount REAL DEFAULT 0,
+    distance_km REAL,
+    freight REAL DEFAULT 0,
+    total_amount REAL DEFAULT 0,
+    gst_percent REAL DEFAULT 0,
+    gst_amount REAL DEFAULT 0,
+    grand_total REAL DEFAULT 0,
+    terms TEXT,
+    notes TEXT,
+    status TEXT DEFAULT 'Draft',
+    created_at TEXT DEFAULT (datetime('now')),
+    updated_at TEXT DEFAULT (datetime('now'))
+  );
+`);
+
+export function nextQuotationNo(): string {
+  const year = new Date().getFullYear();
+  const last = db.prepare("SELECT quotation_no FROM quotations WHERE quotation_no LIKE ? ORDER BY id DESC LIMIT 1").get(`QTN-%-${year}`) as any;
+  let seq = 1;
+  if (last) {
+    const m = last.quotation_no.match(/QTN-(\d+)-/);
+    if (m) seq = parseInt(m[1], 10) + 1;
+  }
+  return `QTN-${String(seq).padStart(4, '0')}-${year}`;
+}
+
 export default db;

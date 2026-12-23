@@ -178,4 +178,11 @@ export const api = {
       branch: settings?.bank_branch || 'Tengpora, Srinagar',
     }),
   },
+  quotations: {
+    list: () => request<any[]>('/quotations'),
+    get: (id: number) => request<any>(`/quotations/${id}`),
+    create: (data: any) => request<any>('/quotations', { method: 'POST', body: JSON.stringify(data) }),
+    update: (id: number, data: any) => request<any>(`/quotations/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+    delete: (id: number) => request<any>(`/quotations/${id}`, { method: 'DELETE' }),
+  },
 };

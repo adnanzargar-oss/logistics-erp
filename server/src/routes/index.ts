@@ -22,3 +22,4 @@ export { lrrSearchRouter } from './lrr-search.js';
 export { whatsappRouter } from './whatsapp.js';
 export { twoFactorRouter } from './2fa.js';
 export { companySettingsRouter } from './company-settings.js';
+export { quotationsRouter } from './quotations.js';

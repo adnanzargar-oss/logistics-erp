@@ -356,3 +356,48 @@ export interface DashboardData {
     deliveries: number;
   };
 }
+
+export interface Quotation {
+  id?: number;
+  quotation_no: string;
+  customer_id?: number;
+  customer_name: string;
+  customer_company?: string;
+  customer_address?: string;
+  customer_phone?: string;
+  customer_gstin?: string;
+  quotation_date: string;
+  valid_until?: string;
+  from_location?: string;
+  to_location?: string;
+  material?: string;
+  num_bags?: number;
+  type_of_packing?: string;
+  said_to_contain?: string;
+  weight_kg?: number;
+  rate_type?: string;
+  rate_amount?: number;
+  distance_km?: number;
+  freight?: number;
+  total_amount?: number;
+  gst_percent?: number;
+  gst_amount?: number;
+  grand_total?: number;
+  terms?: string;
+  notes?: string;
+  status?: string;
+  created_at?: string;
+}
+
+export interface QuotationItem {
+  id?: number;
+  description: string;
+  hsn_code?: string;
+  quantity: number;
+  unit: string;
+  rate: number;
+  amount: number;
+  gst_percent: number;
+  gst_amount: number;
+  total: number;
+}

@@ -27,6 +27,7 @@ import Calendar from './components/Calendar';
 import DataIO from './components/DataIO';
 import POD from './components/POD';
 import LRSearch from './components/LRSearch';
+import Quotations from './components/Quotations';
 
 const PAGE_LABELS: Record<string, string> = {
   dashboard: 'Operations Dashboard',
@@ -47,6 +48,7 @@ const PAGE_LABELS: Record<string, string> = {
   calendar: 'Calendar',
   reports: 'Reports',
   'lr-search': 'LR Search',
+  quotations: 'Quotations',
   users: 'User Management',
   dataio: 'Data Import / Export',
 };
@@ -162,6 +164,8 @@ function AppContent() {
         return <POD key={`pod-${detailKey}`} />;
       case 'lr-search':
         return <LRSearch key={`lr-${detailKey}`} />;
+      case 'quotations':
+        return <Quotations key={`qtn-${detailKey}`} />;
       default:
         return (
           <>
