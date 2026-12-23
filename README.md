@@ -103,10 +103,12 @@ npm run build
 | Field | Value |
 |-------|-------|
 | Username | `admin` |
-| Password | `admin` |
-| Role | super_admin |
+| Password | *(set during first login / seed)* |
 
-> ⚠️ Change the default password after first login.
+> ⚠️ Change the default password immediately after first login.  
+> ⚠️ **Never commit real passwords or secrets to Git.** Use environment variables for all secrets (`JWT_SECRET`, `WA_API_KEY`, etc.).
+
+## 🔐 Two-Factor Authentication (2FA)
 
 ## 🔐 Two-Factor Authentication (2FA)
 
