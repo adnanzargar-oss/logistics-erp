@@ -204,11 +204,7 @@ export default function Quotations() {
                         <Edit2 size={14} className="text-gray-500 dark:text-slate-400" />
                       </button>
                       <button
-                        onClick={async () => {
-                          const settings = await api.companySettings.get().catch(() => ({}));
-                          const bankInfo = api.companySettings.mapToBankInfo(settings);
-                          printQuotation(q, bankInfo);
-                        }}
+                        onClick={() => printQuotation(q)}
                         className="p-1.5 hover:bg-indigo-50 dark:hover:bg-indigo-950/60 rounded-lg transition-colors" title="Print"
                       >
                         <Printer size={14} className="text-indigo-500 dark:text-indigo-400" />
@@ -447,11 +443,7 @@ export default function Quotations() {
 
             <div className="flex justify-end gap-3 pt-3 border-t border-gray-100 dark:border-slate-800">
               <button
-                onClick={async () => {
-                  const settings = await api.companySettings.get().catch(() => ({}));
-                  const bankInfo = api.companySettings.mapToBankInfo(settings);
-                  printQuotation(detail, bankInfo);
-                }}
+                onClick={() => printQuotation(detail)}
                 className={btnPrimaryCls}
               >
                 <Printer size={15} /> Print Quotation

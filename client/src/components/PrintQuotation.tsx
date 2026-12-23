@@ -7,13 +7,6 @@ const COMPANY = {
   phone: '9419428505, 9906661400',
 };
 
-const DEFAULT_BANK_INFO = {
-  accountName: 'Planet Transport Pvt Ltd.',
-  accountNumber: '12345678901',
-  ifscCode: 'SBIN0012345',
-  branch: 'Tengpora, Srinagar',
-};
-
 function numToWords(n: number): string {
   if (!n || n === 0) return 'Zero';
   const ones = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen'];
@@ -29,7 +22,7 @@ function numToWords(n: number): string {
   return convert(Math.round(n));
 }
 
-function quotationHTML(q: Quotation, bankInfo: Partial<{ accountName: string; accountNumber: string; ifscCode: string; branch: string }> = DEFAULT_BANK_INFO): string {
+function quotationHTML(q: Quotation): string {
   const gstAmount = (q.gst_amount ?? 0);
   const grandTotal = (q.grand_total ?? 0);
   return `<!DOCTYPE html>
@@ -71,11 +64,6 @@ function quotationHTML(q: Quotation, bankInfo: Partial<{ accountName: string; ac
   .total-row td { border-top: 2px solid #d97706; background: #fef2f2; font-weight: 700; }
   .grand-total-row td { border-top: 2px double #d97706; background: #fef2f2; font-size: 15px; font-weight: 800; color: #d97706; }
   .notes { border: 1.2px solid #e5e7eb; border-radius: 4px; padding: 4px 10px; margin-bottom: 6px; font-size: 12px; background: #fafafa; }
-  .bank-info { margin-top: 6px; margin-bottom: 6px; }
-  .bank-title { font-size: 12px; font-weight: 700; color: #d97706; letter-spacing: 0.3px; margin-bottom: 2px; }
-  .bank-row { font-size: 12px; color: #444; line-height: 1.5; }
-  .bank-label { font-weight: 600; }
-  .bank-val { margin-left: 4px; color: #1a1a1a; }
   .terms { margin-top: 4px; padding: 3px 6px; border: 1px solid #e5e7eb; border-radius: 3px; background: #fafafa; }
   .terms-title { font-size: 9px; font-weight: 700; text-transform: uppercase; color: #d97706; margin-bottom: 2px; letter-spacing: 0.2px; }
   .terms-list { margin: 0; padding-left: 12px; font-size: 8px; color: #555; line-height: 1.4; }
@@ -190,15 +178,6 @@ function quotationHTML(q: Quotation, bankInfo: Partial<{ accountName: string; ac
 
 ${q.notes ? `<div class="notes"><strong>Notes:</strong> ${q.notes}</div>` : ''}
 
-<!-- Bank Information -->
-<div class="bank-info">
-<div class="bank-title">BANK INFORMATION</div>
-<div class="bank-row"><span class="bank-label">Account Name</span><span class="bank-val">${bankInfo.accountName || DEFAULT_BANK_INFO.accountName}</span></div>
-<div class="bank-row"><span class="bank-label">Account Number</span><span class="bank-val">${bankInfo.accountNumber || DEFAULT_BANK_INFO.accountNumber}</span></div>
-<div class="bank-row"><span class="bank-label">IFSC Code</span><span class="bank-val">${bankInfo.ifscCode || DEFAULT_BANK_INFO.ifscCode}</span></div>
-<div class="bank-row"><span class="bank-label">Branch</span><span class="bank-val">${bankInfo.branch || DEFAULT_BANK_INFO.branch}</span></div>
-</div>
-
 <!-- Terms -->
 <div class="terms">
 <div class="terms-title">Terms &amp; Conditions</div>
@@ -218,10 +197,10 @@ ${q.notes ? `<div class="notes"><strong>Notes:</strong> ${q.notes}</div>` : ''}
 </body></html>`;
 }
 
-export function printQuotation(q: Quotation, bankInfo?: Partial<{ accountName: string; accountNumber: string; ifscCode: string; branch: string }>) {
+export function printQuotation(q: Quotation) {
   const win = window.open('', '_blank');
   if (!win) { alert('Please allow popups for printing.'); return; }
-  win.document.write(quotationHTML(q, bankInfo));
+  win.document.write(quotationHTML(q));
   win.document.close();
   win.focus();
   setTimeout(() => win.print(), 500);
