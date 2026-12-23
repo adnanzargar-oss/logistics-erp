@@ -43,8 +43,9 @@ function quotationHTML(q: Quotation, bankInfo: Partial<{ accountName: string; ac
   body { font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif; font-size: 13px; color: #1a1a1a; }
   .qr-page { padding: 8px 0; position: relative; }
   .watermark { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); width: 340px; opacity: 0.08; pointer-events: none; z-index: 0; }
-  .copy-badge { position: absolute; top: 0; right: 0; background: #d97706; color: #fff; padding: 3px 12px; font-size: 10px; font-weight: 600; letter-spacing: 0.5px; border-radius: 0 0 0 4px; }
-  .header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; padding-bottom: 8px; border-bottom: 2px solid #d97706; }
+  .copy-badge { background: #d97706; color: #fff; padding: 3px 12px; font-size: 10px; font-weight: 600; letter-spacing: 0.5px; border-radius: 0 0 0 4px; margin-right: 10px; flex-shrink: 0; }
+  .header-right { display: flex; gap: 12px; align-items: center; }
+.header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; padding-bottom: 8px; border-bottom: 2px solid #d97706; }
   .brand { display: flex; align-items: center; gap: 10px; }
   .logo { width: 120px; height: auto; flex-shrink: 0; }
   .header-left h1 { font-size: 24px; color: #d97706; margin: 0; font-weight: 800; letter-spacing: -0.3px; line-height: 1.1; }
@@ -111,6 +112,7 @@ function quotationHTML(q: Quotation, bankInfo: Partial<{ accountName: string; ac
 </div>
 </div>
 <div class="header-right">
+<div class="copy-badge" style="background:#d97706;">Customer Copy</div>
 <div class="qr-box">
 <span class="qr-label">Quotation No</span>
 <span class="qr-value">${q.quotation_no}</span>
