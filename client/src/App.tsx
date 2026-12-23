@@ -5,7 +5,7 @@ import { addNavigateListener } from './hooks/useNavigate';
 import { ThemeProvider, useTheme } from './ThemeContext';
 import { AuthProvider, useAuth } from './AuthContext';
 import { ToastProvider } from './ToastContext';
-import { Menu, ChevronDown, UserCircle, Database, Settings, LogOut, Moon, Sun } from 'lucide-react';
+import { Menu, ChevronDown, UserCircle, Database, Settings, LogOut, Moon, Sun, X } from 'lucide-react';
 import Login from './components/Login';
 import Users from './components/Users';
 import Dashboard from './components/Dashboard';
@@ -59,7 +59,28 @@ function AppContent() {
   const [mobileMenu, setMobileMenu] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [editProfileOpen, setEditProfileOpen] = useState(false);
+  const [versionOpen, setVersionOpen] = useState(false);
   const profileRef = useRef<HTMLDivElement>(null);
+
+  const [buildStamp, setBuildStamp] = useState(() => {
+    const now = new Date();
+    return now.toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  });
+
+  const versionHistory = [
+    { v: '1.0.0', date: '22 Dec 2026', notes: 'Initial release — Bookings, LRR, Dashboard, POD, WhatsApp integration, Dark mode, 2FA' },
+    { v: '1.0.1', date: '23 Dec 2026', notes: 'Dark mode persistence, bank settings in Payments, IFSC/E-Way auto-capitalize, mobile form layouts' },
+  ];
+
+  useEffect(() => {
+    const t = setInterval(() => {
+      setBuildStamp(() => {
+        const now = new Date();
+        return now.toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+      });
+    }, 60000);
+    return () => clearInterval(t);
+  }, []);
 
   useEffect(() => {
     const handleClick = (e: MouseEvent) => {
@@ -307,8 +328,36 @@ function AppContent() {
               ? 'bg-slate-900 border-slate-800 text-slate-500'
               : 'bg-white border-gray-100 text-gray-400'
           }`}
+          onClick={() => setVersionOpen(!versionOpen)}
+          style={{ cursor: versionOpen ? 'pointer' : 'default' }}
         >
-          Software Developed by Solomon Adnan &nbsp;|&nbsp; v1.0
+          <div className="flex items-center justify-center gap-2">
+            <span>Software Developed by Solomon Adnan</span>
+            <span className="text-indigo-600 dark:text-indigo-400 font-semibold">| v1.0.1</span>
+            <span className="text-gray-600 dark:text-slate-400">| Build {buildStamp}</span>
+          </div>
+          {versionOpen && (
+            <div className="mt-1 px-2 text-[10px] border-t border-gray-200 dark:border-slate-800 pt-1 bg-gray-50 dark:bg-slate-800/50 rounded-b-xl">
+              <div className="flex items-center justify-between mb-1">
+                <span className="text-xs font-semibold text-gray-700 dark:text-slate-300">Version History</span>
+                <button
+                  onClick={() => setVersionOpen(false)}
+                  className="p-1 hover:bg-gray-100 dark:hover:bg-slate-700 rounded text-gray-400"
+                >
+                  <X size={12} />
+                </button>
+              </div>
+              {versionHistory.map((ver, i) => (
+                <div key={i} className="mb-1.5 pb-1.5 border-b border-gray-100 dark:border-slate-800/50 last:border-0 last:pb-0">
+                  <div className="flex justify-between">
+                    <span className={`font-bold text-indigo-600 dark:text-indigo-400`}>v{ver.v}</span>
+                    <span className="text-gray-500 dark:text-slate-500">{ver.date}</span>
+                  </div>
+                  <p className="text-[9px] text-gray-600 dark:text-slate-400 mt-0.5">{ver.notes}</p>
+                </div>
+              ))}
+            </div>
+          )}
         </footer>
       </main>
       {editProfileOpen && <EditProfile onClose={() => setEditProfileOpen(false)} />}
