@@ -325,7 +325,7 @@ export default function Fleet() {
       </div>
 
       <Modal open={modal} onClose={() => setModal(false)} title={edit ? 'Edit Vehicle & Driver' : 'Add Vehicle & Driver'} wide>
-        <div className="grid grid-cols-2 gap-3.5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
           <div className="col-span-2">
             <h3 className="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 uppercase tracking-wider mb-1 flex items-center gap-1.5">
               <Truck size={14} /> Vehicle Details

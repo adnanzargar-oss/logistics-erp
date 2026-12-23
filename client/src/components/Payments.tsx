@@ -141,7 +141,7 @@ export default function Payments() {
  </div>
 
  <Modal open={modal} onClose={() => setModal(false)} title="Record Payment">
- <div className="grid grid-cols-2 gap-3">
+ <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
  <div><label className="block text-xs font-medium text-gray-500 mb-1">Payment Type</label>
  <select value={form.payment_type} onChange={(e) => setForm({ ...form, payment_type: e.target.value })} className="w-full border rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
  <option>Received</option><option>Sent</option>
@@ -185,7 +185,7 @@ export default function Payments() {
  </Modal>
 
  <Modal open={bankModal} onClose={() => setBankModal(false)} title="Bank Information">
- <div className="grid grid-cols-2 gap-3">
+ <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
  <div className="col-span-2">
  <label className="block text-xs font-medium text-gray-500 mb-1">Account Name</label>
  <input value={bankInfo.bank_account_name} onChange={(e) => setBankInfo({ ...bankInfo, bank_account_name: e.target.value })} className="w-full border rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="Account Name" />

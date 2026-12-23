@@ -449,7 +449,7 @@ export default function Warehouses() {
       </div>
 
       <Modal open={modal} onClose={() => setModal(false)} title={edit ? 'Edit Warehouse' : 'Add Warehouse'}>
-        <div className="grid grid-cols-2 gap-3.5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
           <div className="col-span-2">
             <label className={labelCls}>Warehouse Name *</label>
             <input

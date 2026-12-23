@@ -104,7 +104,7 @@ export default function Invoices() {
  </div>
 
  <Modal open={modal} onClose={() => setModal(false)} title="Create Invoice">
- <div className="grid grid-cols-2 gap-3">
+ <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
  <div className="col-span-2">
  <label className="block text-xs font-medium text-gray-500 mb-1">Customer *</label>
  <select value={form.customer_id || ''} onChange={(e) => setForm({ ...form, customer_id: Number(e.target.value) })} className="w-full border rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
@@ -129,7 +129,7 @@ export default function Invoices() {
  <Modal open={!!detail} onClose={() => setDetail(null)} title={`Invoice ${detail?.invoice_no || ''}`}>
  {detail && (
  <div className="space-y-3 text-sm">
- <div className="grid grid-cols-2 gap-3">
+ <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
  <div><span className="text-gray-400 ">Customer:</span> <span className="font-medium">{detail.customer_name}</span></div>
  <div><span className="text-gray-400 ">Company:</span> {detail.customer_company || '-'}</div>
  <div><span className="text-gray-400 ">Invoice Date:</span> {new Date(detail.invoice_date).toLocaleDateString()}</div>

@@ -241,7 +241,7 @@ export default function Expenses() {
  <div className="space-y-3 max-h-[60vh] overflow-y-auto pr-1">
  {tab === 'basic' && (
  <>
- <div className="grid grid-cols-2 gap-3">
+ <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
  <div><label className="block text-xs font-medium text-gray-500 mb-1">Voucher No</label>
  <input value={form.voucher_no || ''} readOnly className="w-full border rounded-lg px-3 py-2 text-sm bg-gray-50 text-gray-500" /></div>
  <div><label className="block text-xs font-medium text-gray-500 mb-1">Voucher Date *</label>
@@ -266,7 +266,7 @@ export default function Expenses() {
  {STATUSES.map((s) => <option key={s}>{s}</option>)}
  </select></div>
  </div>
- <div className="grid grid-cols-2 gap-3">
+ <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
  <div><label className="block text-xs font-medium text-gray-500 mb-1">Branch</label>
  <input value={form.branch || ''} onChange={(e) => update({ branch: e.target.value })}
  className="w-full border rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 outline-none bg-white " /></div>
@@ -289,7 +289,7 @@ export default function Expenses() {
  {DEPARTMENTS.map((d) => <option key={d}>{d}</option>)}
  </select></div>
  </div>
- <div className="grid grid-cols-2 gap-3">
+ <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
  <div><label className="block text-xs font-medium text-gray-500 mb-1">Cost Center</label>
  <input value={form.cost_center || ''} onChange={(e) => update({ cost_center: e.target.value })}
  className="w-full border rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 outline-none bg-white " /></div>
@@ -301,7 +301,7 @@ export default function Expenses() {
  )}
 
  {tab === 'vendor' && (
- <div className="grid grid-cols-2 gap-3">
+ <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
  <div className="col-span-2">
  <div className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">Vendor / Payee Information</div>
  </div>
@@ -333,7 +333,7 @@ export default function Expenses() {
  )}
 
  {tab === 'details' && (
- <div className="grid grid-cols-2 gap-3">
+ <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
  <div className="col-span-2">
  <div className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">Expense Details</div>
  </div>
@@ -368,7 +368,7 @@ export default function Expenses() {
  )}
 
  {tab === 'payment' && (
- <div className="grid grid-cols-2 gap-3">
+ <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
  <div className="col-span-2">
  <div className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">Payment Details</div>
  </div>

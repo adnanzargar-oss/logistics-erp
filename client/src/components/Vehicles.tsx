@@ -151,7 +151,7 @@ export default function Vehicles() {
       </div>
 
       <Modal open={modal} onClose={() => setModal(false)} title={edit ? 'Edit Vehicle' : 'Add Vehicle'}>
-        <div className="grid grid-cols-2 gap-3.5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
           <div className="col-span-2 sm:col-span-1">
             <label className={labelCls}>Registration Number *</label>
             <input

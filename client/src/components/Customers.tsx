@@ -488,7 +488,7 @@ export default function Customers() {
       </div>
 
       <Modal open={modal} onClose={() => setModal(false)} title={edit ? 'Edit Customer' : 'Add Customer'}>
-        <div className="grid grid-cols-2 gap-3.5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
           <div className="col-span-2">
             <label className={labelCls}>Name *</label>
             <input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className={inputCls} />
