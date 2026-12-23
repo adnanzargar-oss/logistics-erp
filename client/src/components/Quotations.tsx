@@ -45,22 +45,31 @@ export default function Quotations() {
 
   const updateField = (field: string, value: any) => {
     const updated = { ...form, [field]: value };
-    // Recalculate grand total when freight/total_amount/gst changes
-    if (['freight', 'total_amount', 'gst_percent', 'gst_amount', 'grand_total'].includes(field)) {
-      const freight = Number(updated.freight) || 0;
-      const totalAmount = Number(updated.total_amount) || 0;
-      const gstPercent = Number(updated.gst_percent) || 0;
-      let gstAmount = Number(updated.gst_amount) || 0;
-      if (field === 'gst_percent' && totalAmount) {
-        gstAmount = totalAmount * (gstPercent / 100);
-        updated.gst_amount = gstAmount;
-      }
-      if (field === 'gst_amount') {
-        updated.gst_percent = totalAmount ? (gstAmount / totalAmount) * 100 : 0;
-      }
-      const grandTotal = totalAmount + gstAmount;
-      updated.grand_total = grandTotal;
+
+    const rateAmount = Number(updated.rate_amount) || 0;
+    const freight = Number(updated.freight) || 0;
+    const totalAmount = Number(updated.total_amount) || 0;
+    const gstPercent = Number(updated.gst_percent) || 0;
+    let gstAmount = Number(updated.gst_amount) || 0;
+
+    // Auto-calculate total_amount from rate_amount + freight if not manually overridden
+    if (['rate_amount', 'freight'].includes(field)) {
+      updated.total_amount = rateAmount + freight;
     }
+
+    // Recalculate GST amount from percent if percent changed
+    if (field === 'gst_percent' && updated.total_amount) {
+      gstAmount = updated.total_amount * (gstPercent / 100);
+      updated.gst_amount = gstAmount;
+    }
+    // Recalculate GST percent from amount if amount changed
+    if (field === 'gst_amount' && updated.total_amount) {
+      updated.gst_percent = (gstAmount / updated.total_amount) * 100;
+    }
+
+    // Grand total = total_amount + gst_amount
+    updated.grand_total = Number(updated.total_amount) + gstAmount;
+
     setForm(updated);
   };
 
