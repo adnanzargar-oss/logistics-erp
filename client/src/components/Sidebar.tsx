@@ -7,26 +7,62 @@ import {
 import { useState } from 'react';
 import type { ModulePermissions } from '../permissions';
 
-const menuItems = [
-  { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
-  { id: 'bookings', label: 'Bookings', icon: BookOpen },
-  { id: 'fleet', label: 'Fleet', icon: Truck },
-  { id: 'customers', label: 'Customers', icon: Building2 },
-  { id: 'warehouses', label: 'Warehouses', icon: Warehouse },
-  { id: 'loadings', label: 'Loading', icon: PackageCheck },
-  { id: 'receivings', label: 'Receiving', icon: ArrowDownToLine },
-  { id: 'deliveries', label: 'Deliveries', icon: Package },
-  { id: 'pod', label: 'POD', icon: ClipboardCheck },
-  { id: 'fuel', label: 'Fuel Tracking', icon: Fuel },
-  { id: 'maintenance', label: 'Maintenance', icon: Wrench },
-  { id: 'invoices', label: 'Invoices', icon: FileText },
-  { id: 'payments', label: 'Payments', icon: Banknote },
-  { id: 'barcodes', label: 'Barcodes', icon: Barcode },
-  { id: 'calendar', label: 'Calendar', icon: CalendarDays },
-  { id: 'expenses', label: 'Expenses', icon: Receipt },
-  { id: 'reports', label: 'Reports', icon: BarChart3 },
-  { id: 'lr-search', label: 'LR Search', icon: Search },
-  { id: 'quotations', label: 'Quotations', icon: FileText },
+type MenuItem = {
+  id: string;
+  label: string;
+  icon: typeof LayoutDashboard;
+};
+
+type MenuGroup = {
+  category: string;
+  items: MenuItem[];
+};
+
+const menuGroups: MenuGroup[] = [
+  {
+    category: 'Overview',
+    items: [
+      { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
+      { id: 'calendar', label: 'Calendar', icon: CalendarDays },
+    ],
+  },
+  {
+    category: 'Sales & Intake',
+    items: [
+      { id: 'quotations', label: 'Quotations', icon: FileText },
+      { id: 'bookings', label: 'Bookings', icon: BookOpen },
+      { id: 'customers', label: 'Customers', icon: Building2 },
+      { id: 'lr-search', label: 'LR Search', icon: Search },
+    ],
+  },
+  {
+    category: 'Warehouse & Dispatch',
+    items: [
+      { id: 'warehouses', label: 'Warehouses', icon: Warehouse },
+      { id: 'receivings', label: 'Receiving', icon: ArrowDownToLine },
+      { id: 'loadings', label: 'Loading', icon: PackageCheck },
+      { id: 'deliveries', label: 'Deliveries', icon: Package },
+      { id: 'pod', label: 'POD', icon: ClipboardCheck },
+      { id: 'barcodes', label: 'Barcodes', icon: Barcode },
+    ],
+  },
+  {
+    category: 'Fleet',
+    items: [
+      { id: 'fleet', label: 'Fleet', icon: Truck },
+      { id: 'fuel', label: 'Fuel Tracking', icon: Fuel },
+      { id: 'maintenance', label: 'Maintenance', icon: Wrench },
+    ],
+  },
+  {
+    category: 'Finance',
+    items: [
+      { id: 'invoices', label: 'Invoices', icon: FileText },
+      { id: 'payments', label: 'Payments', icon: Banknote },
+      { id: 'expenses', label: 'Expenses', icon: Receipt },
+      { id: 'reports', label: 'Reports', icon: BarChart3 },
+    ],
+  },
 ];
 
 export default function Sidebar({
@@ -44,9 +80,21 @@ export default function Sidebar({
   allowedModules: ModulePermissions | null;
   theme: 'light' | 'dark';
 }) {
+  // Build a flat filtered list for permission checking
+  const allItems = menuGroups.flatMap((g) => g.items);
   const filteredItems = allowedModules
-    ? menuItems.filter((m) => m.id in allowedModules)
-    : menuItems;
+    ? allItems.filter((m) => m.id in allowedModules)
+    : allItems;
+
+  // Build filtered groups (only groups that have at least one visible item)
+  const filteredGroups = menuGroups
+    .map((g) => ({
+      category: g.category,
+      items: allowedModules
+        ? g.items.filter((m) => m.id in allowedModules)
+        : g.items,
+    }))
+    .filter((g) => g.items.length > 0);
 
   const [collapsed, setCollapsed] = useState(false);
 
@@ -114,39 +162,50 @@ export default function Sidebar({
         </div>
       )}
 
-      <nav className="flex-1 overflow-y-auto scrollbar-hide px-2.5 py-2 space-y-0.5">
-        {filteredItems.map((item) => {
-          const Icon = item.icon;
-          const active = current === item.id;
-          return (
-            <button
-              key={item.id}
-              onClick={() => handleNav(item.id)}
-              className={`w-full flex items-center gap-3 px-3 py-2 text-[13px] rounded-xl transition-all ${
-                active
-                  ? theme === 'dark'
-                    ? 'bg-indigo-950/70 text-indigo-300 font-semibold border border-indigo-800/60 shadow-sm'
-                    : 'bg-indigo-50 text-indigo-700 font-semibold border border-indigo-100 shadow-sm'
-                  : theme === 'dark'
-                    ? 'text-slate-400 hover:text-slate-100 hover:bg-slate-800/70 border border-transparent'
-                    : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50 border border-transparent'
-              }`}
-              title={collapsed ? item.label : undefined}
-            >
-              <Icon
-                size={17}
-                className={`shrink-0 ${
-                  active
-                    ? theme === 'dark'
-                      ? 'text-indigo-400'
-                      : 'text-indigo-600'
-                    : ''
-                }`}
-              />
-              {!collapsed && <span className="truncate">{item.label}</span>}
-            </button>
-          );
-        })}
+      <nav className="flex-1 overflow-y-auto scrollbar-hide px-2.5 py-2">
+        {filteredGroups.map((group) => (
+          <div key={group.category} className="mb-3">
+            <h3 className="px-2.5 py-2 text-[10px] font-semibold uppercase tracking-wider ${
+              theme === 'dark' ? 'text-slate-500' : 'text-gray-500'
+            }">
+              {group.category}
+            </h3>
+            <div className="space-y-0.5">
+              {group.items.map((item) => {
+                const Icon = item.icon;
+                const active = current === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    onClick={() => handleNav(item.id)}
+                    className={`w-full flex items-center gap-3 px-3 py-2 text-[13px] rounded-xl transition-all ${
+                      active
+                        ? theme === 'dark'
+                          ? 'bg-indigo-950/70 text-indigo-300 font-semibold border border-indigo-800/60 shadow-sm'
+                          : 'bg-indigo-50 text-indigo-700 font-semibold border border-indigo-100 shadow-sm'
+                        : theme === 'dark'
+                          ? 'text-slate-400 hover:text-slate-100 hover:bg-slate-800/70 border border-transparent'
+                          : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50 border border-transparent'
+                    }`}
+                    title={collapsed ? item.label : undefined}
+                  >
+                    <Icon
+                      size={17}
+                      className={`shrink-0 ${
+                        active
+                          ? theme === 'dark'
+                            ? 'text-indigo-400'
+                            : 'text-indigo-600'
+                          : ''
+                      }`}
+                    />
+                    {!collapsed && <span className="truncate">{item.label}</span>}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        ))}
       </nav>
     </>
   );
