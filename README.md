@@ -242,10 +242,4 @@ docker build -t logistics-erp .
 
 MIT License
 
-## 👨‍💻 Author
-
-**Solomon Adnan** — Planet Transport Pvt Ltd.  
-Tengpora Bypass, Srinagar-190010  
-Ph: 9419428505, 9906661400
-
 v1.0.1
