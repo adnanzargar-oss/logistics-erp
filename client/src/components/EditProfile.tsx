@@ -1,15 +1,12 @@
 import { useState } from 'react';
-import { X, Moon, Sun } from 'lucide-react';
-import { useTheme } from '../ThemeContext';
+import { X } from 'lucide-react';
 import { useToast } from '../ToastContext';
 import { btnPrimaryCls, btnSecondaryCls, inputCls, labelCls } from './ui';
 
 const BASE = import.meta.env.VITE_API_URL || '/api';
 
 export default function EditProfile({ onClose }: { onClose: () => void }) {
-  const { theme, toggle } = useTheme();
   const { success, error } = useToast();
-  const dark = theme === 'dark';
   const token = localStorage.getItem('token');
   const [username, setUsername] = useState('');
   const [currentPassword, setCurrentPassword] = useState('');
@@ -89,19 +86,6 @@ export default function EditProfile({ onClose }: { onClose: () => void }) {
               placeholder="New password"
               className={inputCls}
             />
-          </div>
-
-          <div className="flex items-center justify-between pt-1 px-3 py-2.5 rounded-xl bg-gray-50 dark:bg-slate-800/60 border border-gray-100 dark:border-slate-800">
-            <span className="text-xs font-medium text-gray-600 dark:text-slate-300">Appearance</span>
-            <button
-              onClick={toggle}
-              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium transition-colors ${
-                dark ? 'bg-indigo-600 text-white' : 'bg-white border border-gray-200 text-gray-700 shadow-sm'
-              }`}
-            >
-              {dark ? <Moon size={13} /> : <Sun size={13} className="text-amber-500" />}
-              <span>{dark ? 'Dark' : 'Light'}</span>
-            </button>
           </div>
 
           {err && <p className="text-xs text-rose-600 dark:text-rose-400">{err}</p>}

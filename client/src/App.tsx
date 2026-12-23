@@ -2,10 +2,10 @@ import { useState, useEffect, useRef } from 'react';
 import Sidebar from './components/Sidebar';
 import EditProfile from './components/EditProfile';
 import { addNavigateListener } from './hooks/useNavigate';
-import { ThemeProvider, useTheme } from './ThemeContext';
+import { ThemeProvider } from './ThemeContext';
 import { AuthProvider, useAuth } from './AuthContext';
 import { ToastProvider } from './ToastContext';
-import { Menu, ChevronDown, UserCircle, Database, Settings, LogOut, Moon, Sun, X } from 'lucide-react';
+import { Menu, ChevronDown, UserCircle, Database, Settings, LogOut, X } from 'lucide-react';
 import Login from './components/Login';
 import Users from './components/Users';
 import Dashboard from './components/Dashboard';
@@ -53,7 +53,6 @@ const PAGE_LABELS: Record<string, string> = {
 
 function AppContent() {
   const { user, loading, logout } = useAuth();
-  const { theme, toggle } = useTheme();
   const [page, setPage] = useState('dashboard');
   const [detailKey, setDetailKey] = useState(0);
   const [mobileMenu, setMobileMenu] = useState(false);
@@ -189,22 +188,18 @@ function AppContent() {
   };
 
   return (
-    <div className={`flex h-screen ${theme === 'dark' ? 'bg-slate-950 text-slate-100' : 'bg-gray-50 text-gray-900'}`}>
+    <div className="flex h-screen bg-slate-950 text-slate-100">
       <Sidebar
         current={page}
         onNavigate={setPage}
         mobileOpen={mobileMenu}
         onMobileClose={() => setMobileMenu(false)}
         allowedModules={allowedModules}
-        theme={theme}
+        theme="dark"
       />
       <main className="flex-1 flex flex-col overflow-hidden">
         <header
-          className={`flex items-center justify-between px-4 sm:px-6 h-14 shrink-0 border-b backdrop-blur-md ${
-            theme === 'dark'
-              ? 'bg-slate-900/90 border-slate-800'
-              : 'bg-white/90 border-gray-200/80'
-          }`}
+          className="flex items-center justify-between px-4 sm:px-6 h-14 shrink-0 border-b backdrop-blur-md bg-slate-900/90 border-slate-800"
         >
           <div className="flex items-center gap-3 min-w-0">
             <button
@@ -222,14 +217,6 @@ function AppContent() {
           </div>
 
           <div className="flex items-center gap-2">
-            <button
-              onClick={toggle}
-              title={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-              className="p-2 rounded-xl hover:bg-gray-100 dark:hover:bg-slate-800 text-gray-500 dark:text-slate-400 transition-colors"
-            >
-              {theme === 'dark' ? <Sun size={16} className="text-amber-400" /> : <Moon size={16} />}
-            </button>
-
             <div ref={profileRef} className="relative">
               <button
                 onClick={() => setProfileOpen(!profileOpen)}
@@ -238,7 +225,7 @@ function AppContent() {
                 <div className="w-7 h-7 rounded-full bg-indigo-600 flex items-center justify-center text-white text-xs font-semibold shadow-sm shadow-indigo-600/20">
                   {user.username.charAt(0).toUpperCase()}
                 </div>
-                <span className={`text-sm font-medium ${theme === 'dark' ? 'text-slate-100' : 'text-gray-700'} hidden sm:block`}>
+                <span className="text-sm font-medium text-slate-100 hidden sm:block">
                   {user.username}
                 </span>
                 <ChevronDown size={14} className="text-gray-400" />
@@ -246,12 +233,10 @@ function AppContent() {
 
               {profileOpen && (
                 <div
-                  className={`absolute right-0 top-full mt-1.5 w-56 rounded-2xl shadow-xl border z-50 py-1.5 overflow-hidden animate-slide-in-right ${
-                    theme === 'dark' ? 'bg-slate-900 border-slate-800' : 'bg-white border-gray-100'
-                  }`}
+                  className={`absolute right-0 top-full mt-1.5 w-56 rounded-2xl shadow-xl border z-50 py-1.5 overflow-hidden animate-slide-in-right bg-slate-900 border-slate-800`}
                 >
                   <div className="px-4 py-2.5 border-b border-gray-100 dark:border-slate-800">
-                    <p className={`text-sm font-semibold ${theme === 'dark' ? 'text-slate-100' : 'text-gray-900'}`}>
+                    <p className="text-sm font-semibold text-slate-100">
                       {user.username}
                     </p>
                     <p className="text-[11px] text-gray-400 dark:text-slate-400 capitalize">
@@ -289,18 +274,6 @@ function AppContent() {
                   >
                     <Settings size={16} className="text-gray-400" /> Edit Profile
                   </button>
-                  <button
-                    onClick={() => {
-                      setProfileOpen(false);
-                      toggle();
-                    }}
-                    className={`w-full flex items-center gap-3 px-4 py-2 text-sm hover:bg-gray-50 dark:hover:bg-slate-800 transition-colors ${
-                      theme === 'dark' ? 'text-indigo-400' : 'text-gray-700'
-                    }`}
-                  >
-                    {theme === 'dark' ? <Sun size={16} className="text-amber-400" /> : <Moon size={16} className="text-gray-400" />}
-                    {theme === 'dark' ? 'Light Mode' : 'Dark Mode'}
-                  </button>
                   <div className="border-t border-gray-100 dark:border-slate-800 mt-1 pt-1">
                     <button
                       onClick={() => {
@@ -323,11 +296,7 @@ function AppContent() {
         </div>
 
         <footer
-          className={`text-center text-[10px] py-1.5 border-t shrink-0 ${
-            theme === 'dark'
-              ? 'bg-slate-900 border-slate-800 text-slate-500'
-              : 'bg-white border-gray-100 text-gray-400'
-          }`}
+          className="text-center text-[10px] py-1.5 border-t shrink-0 bg-slate-900 border-slate-800 text-slate-500"
           onClick={() => setVersionOpen(!versionOpen)}
           style={{ cursor: versionOpen ? 'pointer' : 'default' }}
         >

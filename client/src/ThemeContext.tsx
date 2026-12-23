@@ -1,37 +1,23 @@
-import { createContext, useContext, ReactNode, useEffect, useState } from 'react';
+import { createContext, useContext, ReactNode, useEffect } from 'react';
 
 type ThemeContextType = {
-  theme: 'light' | 'dark';
+  theme: 'dark';
   toggle: () => void;
-  setTheme: (theme: 'light' | 'dark') => void;
 };
 
 const ThemeContext = createContext<ThemeContextType>(null!);
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [theme, setTheme] = useState<'light' | 'dark'>(() => {
-    if (typeof localStorage !== 'undefined') {
-      const stored = localStorage.getItem('theme');
-      if (stored === 'light' || stored === 'dark') return stored;
-    }
-    return 'light';
-  });
-
   useEffect(() => {
-    if (theme === 'dark') {
-      document.documentElement.classList.add('dark');
-      document.body.classList.add('dark');
-    } else {
-      document.documentElement.classList.remove('dark');
-      document.body.classList.remove('dark');
-    }
-    localStorage.setItem('theme', theme);
-  }, [theme]);
+    document.documentElement.classList.add('dark');
+    document.body.classList.add('dark');
+    localStorage.setItem('theme', 'dark');
+  }, []);
 
-  const toggle = () => setTheme((prev) => (prev === 'light' ? 'dark' : 'light'));
+  const toggle = () => {};
 
   return (
-    <ThemeContext.Provider value={{ theme, toggle, setTheme }}>
+    <ThemeContext.Provider value={{ theme: 'dark', toggle }}>
       {children}
     </ThemeContext.Provider>
   );
