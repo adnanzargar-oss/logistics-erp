@@ -472,8 +472,16 @@ db.exec(`
   );
 `);
 
-// Insert default bank settings if not present
+// Insert default company settings if not present
 const defaultSettings: Record<string, string> = {
+  company_name: 'Planet Transport Pvt Ltd.',
+  company_address: 'Tengpora, Bypass Batamaloo, Srinagar, J&K',
+  company_address_delhi: '4297/3 Mithai Pul Opposite Naya Bazar Delhi Near Mahalaxmi Transpprt',
+  company_address_amritsar: 'N.B Logistics Shop No 18A, Akali Phoola Singh Market, Ghee Mandi, Amritsar',
+  company_address_anantnag: 'ByPass Road Ashajipora, J&K',
+  company_phone: '9419428505, 9906661400',
+  company_gstin: '01AAOCP0974B1ZQ',
+  company_delivery_address: 'Tengpora Bypass, Near New City Hospital',
   bank_account_name: 'Planet Transport Pvt Ltd.',
   bank_account_number: '12345678901',
   bank_ifsc_code: 'SBIN0012345',

@@ -228,7 +228,7 @@ export default function Warehouses() {
  </svg>
  <div>
  <h1>Planet Transport Pvt Ltd.</h1>
- <div class="header-detail">Tengpora Bypass, Srinagar - 190010</div>
+ <div class="header-detail">Tengpora, Bypass Batamaloo, Srinagar, J&K</div>
  <div class="header-detail" style="font-weight:700;">GSTIN: 01AAOCP0974B1ZQ</div>
  <div class="header-phones"><span>Delhi: 9555251516</span><span>Srinagar: 9906661400</span></div>
  </div>

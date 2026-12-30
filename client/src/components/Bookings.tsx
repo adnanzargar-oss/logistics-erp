@@ -27,7 +27,7 @@ import {
 
 const COMPANY = {
   name: 'Planet Transport Pvt Ltd.',
-  regdOffice: 'Tengpora, Byepass Srinagar-190010',
+  regdOffice: 'Tengpora, Bypass Batamaloo, Srinagar, J&K',
   deliveryAddress: 'Tengpora Bypass, Near New City Hospital',
   phone: '9419428505, 9906661400',
 };
@@ -492,7 +492,13 @@ export default function Bookings({ tabs, actions }: { tabs?: string[] | null; ac
                         onClick={async () => {
                           const settings = await api.companySettings.get().catch(() => ({}));
                           const bankInfo = api.companySettings.mapToBankInfo(settings);
-                          printLRR(b, bankInfo);
+                          const company = {
+                            name: settings.company_name || 'Planet Transport Pvt Ltd.',
+                            regdOffice: settings.company_address || 'Tengpora, Bypass Batamaloo, Srinagar, J&K',
+                            phone: settings.company_phone || '9419428505, 9906661400',
+                            gstin: settings.company_gstin || '01AAOCP0974B1ZQ',
+                          };
+                          printLRR(b, company, bankInfo);
                         }}
                         className="p-1.5 hover:bg-indigo-50 dark:hover:bg-indigo-950/60 rounded-lg transition-colors"
                         title="Print"
@@ -1094,7 +1100,13 @@ function LRRDetailView({ booking }: { booking: Booking }) {
         <button onClick={async () => {
           const settings = await api.companySettings.get().catch(() => ({}));
           const bankInfo = api.companySettings.mapToBankInfo(settings);
-          printLRR(booking, bankInfo);
+          const company = {
+            name: settings.company_name || 'Planet Transport Pvt Ltd.',
+            regdOffice: settings.company_address || 'Tengpora, Bypass Batamaloo, Srinagar, J&K',
+            phone: settings.company_phone || '9419428505, 9906661400',
+            gstin: settings.company_gstin || '01AAOCP0974B1ZQ',
+          };
+          printLRR(booking, company, bankInfo);
         }} className={btnPrimaryCls}>
           <Printer size={15} /> Print LRR
         </button>
@@ -1102,7 +1114,13 @@ function LRRDetailView({ booking }: { booking: Booking }) {
           onClick={async () => {
             const settings = await api.companySettings.get().catch(() => ({}));
             const bankInfo = api.companySettings.mapToBankInfo(settings);
-            printInvoice(booking, bankInfo);
+            const company = {
+              name: settings.company_name || 'Planet Transport Pvt Ltd.',
+              regdOffice: settings.company_address || 'Tengpora, Bypass Batamaloo, Srinagar, J&K',
+              phone: settings.company_phone || '9419428505, 9906661400',
+              gstin: settings.company_gstin || '01AAOCP0974B1ZQ',
+            };
+            printInvoice(booking, company, bankInfo);
           }}
           className="btn-press inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold shadow-sm shadow-emerald-600/20"
         >

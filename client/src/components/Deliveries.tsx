@@ -24,7 +24,7 @@ import {
 
 const COMPANY = {
   name: 'Planet Transport Pvt Ltd.',
-  regdOffice: 'Tengpora, Byepass Srinagar-190010',
+  regdOffice: 'Tengpora, Bypass Batamaloo, Srinagar, J&K',
   phone: '9419428505, 9906661400',
 };
 
@@ -33,7 +33,7 @@ function toTitleCase(s: string): string {
   return s.replace(/\w\S*/g, (w) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase());
 }
 
-function printDeliverySheet(delivery: any) {
+function printDeliverySheet(delivery: any, company: { name: string; regdOffice: string; phone: string; gstin?: string } = { name: 'Planet Transport Pvt Ltd.', regdOffice: 'Tengpora, Bypass Batamaloo, Srinagar, J&K', phone: '9419428505, 9906661400', gstin: '01AAOCP0974B1ZQ' }) {
   const bookings = delivery.bookings || [];
   const totalBags = bookings.reduce((s: number, b: any) => s + (b.num_bags ?? 0), 0);
 
@@ -184,6 +184,7 @@ export default function Deliveries({ tabs, actions }: { tabs?: string[] | null; 
   const [deliveryPersons, setDeliveryPersons] = useState<DeliveryPerson[]>([]);
   const [selectedDP, setSelectedDP] = useState<number | ''>('');
   const [detail, setDetail] = useState<any>(null);
+  const [company, setCompany] = useState({ name: 'Planet Transport Pvt Ltd.', regdOffice: 'Tengpora, Bypass Batamaloo, Srinagar, J&K', phone: '9419428505, 9906661400', gstin: '01AAOCP0974B1ZQ' });
   const [tab, setTab] = useState<DeliveryTab>(defaultTab);
   const [confirmDeliveryNo, setConfirmDeliveryNo] = useState('');
   const [confirmDelivery, setConfirmDelivery] = useState<any>(null);
@@ -208,6 +209,14 @@ export default function Deliveries({ tabs, actions }: { tabs?: string[] | null; 
       api.bookings.list().then((all) => {
         const loaded = all.filter((b: Booking) => b.loaded === 1 && !b.out_for_delivery && b.delivered !== 1);
         setAvailableLRs(loaded);
+      }),
+      api.companySettings.get().then((settings) => {
+        setCompany({
+          name: settings.company_name || 'Planet Transport Pvt Ltd.',
+          regdOffice: settings.company_address || 'Tengpora, Bypass Batamaloo, Srinagar, J&K',
+          phone: settings.company_phone || '9419428505, 9906661400',
+          gstin: settings.company_gstin || '01AAOCP0974B1ZQ',
+        });
       }),
     ]);
     loadDP();
@@ -695,7 +704,7 @@ export default function Deliveries({ tabs, actions }: { tabs?: string[] | null; 
                       <button
                         onClick={async () => {
                           const r = await fetch(`/api/deliveries/${d.id}`, { headers: getHeaders() }).then((r) => r.json());
-                          printDeliverySheet(r);
+                          printDeliverySheet(r, company);
                         }}
                         className="p-1.5 hover:bg-indigo-50 dark:hover:bg-indigo-950/60 rounded-lg transition-colors"
                       >
@@ -799,7 +808,7 @@ export default function Deliveries({ tabs, actions }: { tabs?: string[] | null; 
               </div>
             </div>
             <div className="flex justify-center pt-1">
-              <button onClick={() => printDeliverySheet(detail)} className={btnPrimaryCls}>
+              <button onClick={() => printDeliverySheet(detail, company)} className={btnPrimaryCls}>
                 <Printer size={15} /> Print Delivery Sheet
               </button>
               <button onClick={async () => {
